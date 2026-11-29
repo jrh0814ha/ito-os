@@ -52,3 +52,12 @@ const note = await window.itoApi.create('ito_notes', {
 });
 await window.itoApi.update('ito_notes', note.id, { is_pinned: true });
 ```
+
+
+## Generated image archiving
+
+Use `window.itoApi.saveGeneratedImage({ base64, mimeType, fileName, album, caption, takenAt })` after an image-generation result is available as a Base64 data URL or raw Base64 payload. It inserts a private row in `ito_media`, defaults the album to `ITO / Generated`, marks the entry as `fictional_extension` with source `image_gen`, and rejects payloads larger than 8 MB. For larger images, use object storage and save the object path instead. Image-generation outputs are not automatically discoverable by a scheduled task; the generated file bytes must be explicitly handed to this helper.
+
+## App title consistency
+
+The desktop label and `appWindowTitle` use the same display-name map: 工作、行事曆、日記、備忘錄、朋友圈、絲線、錢包、收藏、足跡、音樂、健康、通話、訊息、相簿、時間線.
