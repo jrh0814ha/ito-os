@@ -7,7 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./config.js?v=4"></script><script>
+<script src="./config.js?v=4"></script>
+<script defer src="https://unpkg.com/lucide@latest"></script><script>
 window.addEventListener("error", function(event) {
   var box = document.getElementById("authMessage");
   if (box && !box.textContent.includes("初始化診斷")) {
@@ -23,7 +24,7 @@ window.addEventListener("unhandledrejection", function(event) {
   }
 });
 </script>
-<script defer src="./app.js?v=12" onerror="document.getElementById('authMessage').textContent='初始化診斷：app.js 載入失敗，請檢查 GitHub Pages 部署或檔案路徑。';"></script>
+<script defer src="./app.js?v=13" onerror="document.getElementById('authMessage').textContent='初始化診斷：app.js 載入失敗，請檢查 GitHub Pages 部署或檔案路徑。';"></script>
 </head>
 <body><main class="shell">
 <div class="status"><span id="clock">--:-- <small id="today"></small></span><span>● PRIVATE DEVICE</span></div>
@@ -67,5 +68,5 @@ window.addEventListener("unhandledrejection", function(event) {
 </section>
 <section id="appWindow" class="app-window hidden"><header class="app-window-header"><button id="backHome" class="back-button">‹ 桌面</button><div><p class="eyebrow">ITO APPLICATION</p><h2 id="appWindowTitle">APP</h2></div></header><div id="appWindowContent" class="app-window-content"></div></section>
 </section>
-<footer><span>ITO OS · BUILD 0.4.0</span><span>PRIVATE / CONTINUOUS WORLD</span></footer>
+<footer><span>ITO OS · BUILD 0.5.0</span><span>PRIVATE / CONTINUOUS WORLD</span></footer>
 </main></body></html>
