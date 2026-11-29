@@ -183,7 +183,7 @@
     renderLucide();
   }
   function setupDateSearch(){
-    const root=$("appWindowContent");if(!root||["collection","music"].includes(currentApp))return;
+    const root=$("appWindowContent");if(!root||["collection","music","calendar"].includes(currentApp))return;
     if(!root.querySelector(".date-filter")){const bar=document.createElement("div");bar.className="date-filter";bar.innerHTML='<label for="appDateFilter">DATE SEARCH</label><div><input id="appDateFilter" type="date"><button type="button" id="clearAppDate">清除</button></div><p class="date-filter-empty" hidden>這一天沒有紀錄。</p>';root.prepend(bar);}
   }
   function filterByDate(value){
