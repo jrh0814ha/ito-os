@@ -1,0 +1,79 @@
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const config = window.ITO_CONFIG;
+  const configured = config && config.SUPABASE_URL && config.SUPABASE_PUBLISHABLE_KEY &&
+    !config.SUPABASE_URL.includes("YOUR_PROJECT") && !config.SUPABASE_PUBLISHABLE_KEY.includes("your_key");
+  const statusLabels = { established_canon:"既定設定", confirmed_in_chat:"對話確認", fictional_extension:"劇情延伸", draft:"草稿" };
+  let supabase, authMode = "signin", currentSession = null, busy = false;
+  function message(id, text) { const el=$(id); el.textContent=text; el.classList.toggle("hidden",!text); }
+  function setBusy(value) { busy=value; $("authSubmit").disabled=value; $("saveEvent").disabled=value; }
+  function updateClock() {
+    const now=new Date(), time=now.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false});
+    const date=now.toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"});
+    $("clock").innerHTML=time+" <small>"+date+"</small>"; $("heroTime").textContent=time;
+    $("today").textContent=date; $("heroDate").textContent=date.toUpperCase(); $("heroDay").textContent=date;
+  }
+  function showView(view) { $("authView").classList.toggle("hidden",view!=="auth"); $("appView").classList.toggle("hidden",view!=="app"); }
+  function setAuthMode(mode) {
+    authMode=mode; $("signinTab").classList.toggle("selected",mode==="signin"); $("signupTab").classList.toggle("selected",mode==="signup");
+    $("authSubmit").textContent=mode==="signin"?"登入 ITO OS":"建立帳號"; message("authMessage","");
+  }
+  async function handleAuth(e) {
+    e.preventDefault(); if(busy)return; setBusy(true); message("authMessage","");
+    const email=$("email").value.trim(), password=$("password").value;
+    const result=authMode==="signin"
+      ? await supabase.auth.signInWithPassword({email,password})
+      : await supabase.auth.signUp({email,password});
+    if(result.error) message("authMessage",result.error.message);
+    else if(authMode==="signup"&&!result.data.session) message("authMessage","註冊已送出。請先到信箱完成驗證，再回來登入。");
+    else message("authMessage","登入成功。");
+    setBusy(false);
+  }
+  async function loadEvents() {
+    message("appMessage",""); $("eventList").innerHTML=""; $("emptyState").classList.add("hidden");
+    const {data,error}=await supabase.from("ito_events").select("id,title,body,event_type,occurred_at,canon_status,source").order("occurred_at",{ascending:false}).limit(50);
+    if(error){message("appMessage","讀取時間線失敗："+error.message);return;}
+    $("recordCount").textContent=(data.length)+" RECORDS";
+    if(!data.length){$("emptyState").classList.remove("hidden");return;}
+    $("eventList").innerHTML=data.map(item=>{
+      const date=new Date(item.occurred_at).toLocaleString("zh-TW",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});
+      const title=escapeHtml(item.title), body=item.body?'<p>'+escapeHtml(item.body)+'</p>':"";
+      return '<article class="timeline-item"><time>'+date+'</time><div><div class="event-heading"><h3>'+title+'</h3><span class="canon-tag">'+(statusLabels[item.canon_status]||"未分類")+'</span></div>'+body+'<small>'+escapeHtml((item.event_type||"").toUpperCase())+' · '+escapeHtml(item.source||"")+'</small></div></article>';
+    }).join("");
+  }
+  function escapeHtml(value) { return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  async function enterApp(session) {
+    currentSession=session; if(!session){showView("auth");$("userEmail").textContent="";$("eventList").innerHTML="";return;}
+    showView("app"); $("userEmail").textContent=session.user.email||"";
+    const {error:profileError}=await supabase.from("ito_profiles").upsert({owner_id:session.user.id,display_name:"ITO"},{onConflict:"owner_id",ignoreDuplicates:true});
+    if(profileError) message("appMessage","建立角色資料失敗："+profileError.message);
+    await loadEvents();
+  }
+  async function addEvent(e) {
+    e.preventDefault(); if(busy||!currentSession)return;
+    const title=$("eventTitle").value.trim(); if(!title)return;
+    setBusy(true); message("appMessage","");
+    const {error}=await supabase.from("ito_events").insert({
+      owner_id:currentSession.user.id,title,body:$("eventBody").value.trim()||null,event_type:$("eventType").value,
+      occurred_at:new Date().toISOString(),canon_status:$("canonStatus").value,source:"ito_os_web"
+    });
+    if(error) message("appMessage","儲存失敗："+error.message);
+    else { $("composer").reset(); $("composer").classList.add("hidden"); message("appMessage","紀錄已儲存。"); await loadEvents(); }
+    setBusy(false);
+  }
+  async function init() {
+    updateClock(); setInterval(updateClock,15000);
+    $("signinTab").addEventListener("click",()=>setAuthMode("signin")); $("signupTab").addEventListener("click",()=>setAuthMode("signup"));
+    $("authForm").addEventListener("submit",handleAuth); $("composer").addEventListener("submit",addEvent);
+    $("toggleComposer").addEventListener("click",()=>$("composer").classList.toggle("hidden"));
+    $("cancelComposer").addEventListener("click",()=>$("composer").classList.add("hidden"));
+    $("signout").addEventListener("click",()=>supabase.auth.signOut());
+    if(!configured){showView("auth");$("authView").innerHTML='<div class="brand-mark">◎</div><p class="eyebrow">CONFIGURATION REQUIRED</p><h1>尚未設定資料庫連線</h1><p class="intro">請複製 config.example.js 為 config.js，填入 Supabase Project URL 與 Publishable Key。</p>';return;}
+    if(!window.supabase?.createClient){showView("auth");message("authMessage","Supabase SDK 載入失敗，請檢查網路連線。");return;}
+    supabase=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_PUBLISHABLE_KEY);
+    const {data,error}=await supabase.auth.getSession(); if(error)message("authMessage",error.message);
+    await enterApp(data.session);
+    supabase.auth.onAuthStateChange((_event,session)=>{ enterApp(session); });
+  }
+  document.addEventListener("DOMContentLoaded",init);
+})();
