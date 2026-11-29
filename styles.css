@@ -499,3 +499,19 @@ button{touch-action:manipulation}
  .dock{margin-top:10px}
  .page-dots{padding-bottom:8px}
 }
+
+.calendar-agenda{margin:22px 3px 10px;padding:0}
+.calendar-agenda-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;padding-bottom:9px;border-bottom:1px solid #51464b}
+.calendar-agenda-heading span{font:9px "DM Mono";letter-spacing:.16em;color:#b99b91}
+.calendar-agenda-heading strong{font:10px "DM Mono";font-weight:400;color:#d7c6bf}
+.calendar-agenda-item{padding:9px 0 13px;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.calendar-agenda-meta{display:flex;align-items:center;gap:10px;color:#b69a90;font:10px "DM Mono"}
+.calendar-agenda-meta span{font:9px "Noto Sans TC";color:#a99b9e}
+.calendar-agenda-item h4{font-size:14px;font-weight:550;color:#eee3dd;margin:6px 0 3px}
+.calendar-agenda-item p{font-size:11px;line-height:1.75;color:#b7aaab;margin:0}
+.calendar-agenda-empty{padding:12px 0;color:#a99b9e;font-size:11px}
+.home-widgets{margin-bottom:19px}
+.app-pages{margin-bottom:9px}
+.page-dots{padding-bottom:12px}
+.dock{margin-top:18px;margin-bottom:5px}
+@media(max-height:780px){.home-widgets{margin-bottom:13px}.app-pages{margin-bottom:6px}.page-dots{padding-bottom:10px}.dock{margin-top:14px}}
