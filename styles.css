@@ -545,3 +545,20 @@ button{touch-action:manipulation}
 
 /* Keep only the original personal-log feature card on the home screen */
 .home-widgets{display:none!important}
+
+/* Refined compact date filter shared by dated apps */
+.date-filter{position:relative;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr) 30px;align-items:center;gap:9px;margin:0 0 17px;padding:9px 11px;border:1px solid #4b4148;border-radius:14px;background:linear-gradient(110deg,rgba(57,46,54,.9),rgba(37,33,40,.92));box-shadow:inset 0 1px 0 #ffffff08}
+.date-filter-label{display:flex;align-items:center;gap:7px;color:#bda69e;white-space:nowrap}
+.date-filter-label svg{width:15px;height:15px;stroke-width:1.6}
+.date-filter-label span{font:8px "DM Mono";letter-spacing:.12em}
+.date-filter-control{position:relative;display:flex;align-items:center;justify-content:flex-end;min-width:0;height:31px;padding:0 9px;border:1px solid #594b51;border-radius:9px;background:#211f25;color:#e5d8d2}
+.date-filter-control input{width:100%;min-width:0;height:29px;border:0;outline:0;background:transparent;color:#e5d8d2;color-scheme:dark;font:10px "DM Mono";text-align:right}
+.date-filter-control input::-webkit-calendar-picker-indicator{opacity:.72;filter:invert(.8);cursor:pointer}
+.date-filter-clear{display:grid;place-items:center;width:29px;height:29px;border:1px solid #594b51;border-radius:9px;background:#342b32;color:#c9aaa0}
+.date-filter-clear[hidden]{display:none}
+.date-filter-clear svg{width:13px;height:13px}
+.date-filter-hint{grid-column:1/-1;padding-left:22px;color:#8f8388;font-size:9px;letter-spacing:.03em}
+.date-filter.has-value .date-filter-hint{display:none}
+.date-filter-empty{grid-column:1/-1;padding:12px 4px 2px;margin:0;color:#a99b9e;font-size:10px}
+.date-filter:has(.date-filter-empty:not([hidden])){margin-bottom:12px}
+@media(max-width:390px){.date-filter{gap:7px;padding:8px}.date-filter-label span{font-size:7px}.date-filter-control{padding:0 6px}}
