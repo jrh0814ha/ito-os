@@ -566,3 +566,12 @@ button{touch-action:manipulation}
 .empty-state{margin:18px 2px;padding:22px 16px;border:1px dashed #55474d;border-radius:13px;text-align:center;color:#a99b9e}
 .empty-state span{display:block;margin-bottom:7px;font:8px "DM Mono";letter-spacing:.16em;color:#b79a90}
 .empty-state p{margin:0;font-size:11px}
+
+
+/* Fix remote collection cards and restore readable chronology layout */
+.collection-item-remote{grid-template-columns:minmax(0,1fr);min-width:0}
+.collection-item-remote>div{min-width:0;overflow-wrap:anywhere}
+.collection-item-remote h4,.collection-item-remote p{overflow-wrap:anywhere}
+.timeline-track{display:flex;flex-direction:column;gap:0}
+.timeline-event{min-width:0}
+.timeline-copy{min-width:0;overflow-wrap:anywhere}
