@@ -583,3 +583,35 @@ button{touch-action:manipulation}
 .thread-detail-item strong,.work-activity strong{display:block;color:#eee4e3;font-size:12px;font-weight:600}
 .thread-detail-item p,.work-activity p{margin:6px 0 0;color:#b8abad;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
 .work-activity-list{display:grid;gap:9px;margin:0 0 18px}
+
+/* ITO OS 1.8.3 app refinements */
+.project-open{width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.project-open-hint{display:block;margin-top:12px;color:#c4a69f;font:9px "DM Mono";letter-spacing:.12em}
+.project-detail{margin-top:18px;padding:16px;border:1px solid rgba(195,160,151,.24);border-radius:16px;background:rgba(255,255,255,.025)}
+.project-detail h3{margin:5px 0 8px;font-size:20px}.project-detail>p:not(.eyebrow){color:#b9adae;font-size:12px;line-height:1.7}
+.project-back{border:0;background:none;color:#c7a8a1;padding:4px 0 14px;font-size:11px}
+.project-activity{display:grid;gap:10px}.project-activity-item{padding:12px;border-radius:11px;background:rgba(255,255,255,.035)}
+.project-activity-item small{display:block;color:#b99b94;font:9px "DM Mono";margin-bottom:5px}.project-activity-item strong{font-size:12px}.project-activity-item p{font-size:11px;line-height:1.65;color:#b8abad;margin:6px 0 0}
+.social-profile-strip{display:flex;align-items:center;gap:11px;padding:12px 2px 18px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:14px}
+.social-profile-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#caa69b,#66535f);color:#fff;font:11px "DM Mono"}
+.social-profile-strip>div:nth-child(2){display:grid;gap:3px}.social-profile-strip strong{font-size:12px}.social-profile-strip small{color:#a99b9e;font-size:10px}.social-profile-strip>span{margin-left:auto;color:#ad9693;font:8px "DM Mono"}
+.social-feed{display:grid;gap:18px}.social-post{overflow:hidden;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:rgba(255,255,255,.025)}
+.social-post .social-author{padding:12px 13px}.social-photo{height:220px;display:flex;align-items:flex-end;padding:16px;background:linear-gradient(145deg,#77645f,#302c35 58%,#17171d);position:relative;overflow:hidden}
+.social-photo:before,.social-photo:after{content:"";position:absolute;inset:0;pointer-events:none}
+.social-photo:before{background:linear-gradient(0deg,rgba(10,10,14,.65),transparent 60%)}
+.social-photo:after{width:60%;height:140%;left:20%;top:-20%;border-left:1px solid rgba(255,255,255,.15);border-right:1px solid rgba(255,255,255,.1);transform:rotate(18deg)}
+.social-photo-1{background:linear-gradient(135deg,#9a7763,#4c4a50 55%,#20232a)}.social-photo-2{background:linear-gradient(145deg,#5a5c68,#282b3a 55%,#a27e72)}.social-photo-3{background:linear-gradient(135deg,#4a5555,#24252d 55%,#937e72)}
+.social-photo span{position:relative;z-index:1;color:#fff;font:11px "DM Mono";letter-spacing:.1em}
+.social-post-actions{display:flex;align-items:center;gap:14px;padding:10px 13px 0;font-size:18px}.social-post-actions b{margin-left:auto;font-size:10px;font-weight:500}
+.social-post>p{padding:0 13px;margin:8px 0;font-size:11px;line-height:1.7;color:#d2c7c7}.social-comment-count{display:block;padding:0 13px 13px;color:#9f9295;font-size:10px}
+.health-overview{display:grid;gap:13px}.health-hero{padding:18px;border-radius:16px;background:linear-gradient(135deg,#4c3c46,#24232d 72%);border:1px solid rgba(220,185,174,.2)}
+.health-hero span{display:block;color:#c4a69f;font:9px "DM Mono";letter-spacing:.15em}.health-hero strong{display:block;margin:10px 0 5px;font-size:20px}.health-hero p{margin:0;color:#b9abad;font-size:11px}
+.health-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.health-metric{padding:13px;border-radius:13px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);min-width:0}
+.health-metric span{display:block;color:#b99b94;font-size:10px}.health-metric strong{display:block;margin:7px 0;font-size:20px;font-weight:600}.health-metric small{display:block;color:#a99b9e;font-size:9px;line-height:1.5}
+.health-log{padding:14px;border:1px solid rgba(255,255,255,.08);border-radius:14px}.health-log-row{display:flex;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.06)}
+.health-log-row time{width:76px;flex-shrink:0;color:#b99b94;font:9px "DM Mono"}.health-log-row strong{font-size:11px}.health-log-row p{margin:4px 0 0;color:#a99b9e;font-size:10px;line-height:1.5}
+.photo-concept{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:7px;min-height:170px;padding:14px;background:linear-gradient(145deg,#62515a,#272833 65%,#17171d);color:#f2e8e5}
+.photo-concept span{font:8px "DM Mono";letter-spacing:.15em;color:#d2b5ad}.photo-concept strong{font-size:12px;line-height:1.5}.photo-concept small{font:8px "DM Mono";color:#c3a9a5}
+.photo-record>small{display:block;color:#a99b9e;font-size:9px;margin-top:4px}
+@media(max-width:390px){.social-photo{height:190px}.health-metric strong{font-size:18px}}
