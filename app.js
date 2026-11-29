@@ -283,7 +283,7 @@
         }
       }
       if(key==="music"){data.music=remote;musicIndex=0;renderMusic(target);return;}
-      if(key==="timeline"){const html=remote.map(r=>{const d=r.rawDate?new Date(r.rawDate):null;const stamp=d&&!Number.isNaN(d.getTime())?d.toLocaleDateString("zh-TW",{month:"2-digit",day:"2-digit"}):esc(r.date||"");return '<article class="timeline-event"><time class="timeline-date">'+stamp+'</time><span class="timeline-pin"></span><div class="timeline-copy"><span>'+esc(canon[r.canon_status]||r.tag||"EVENT")+'</span><h4>'+esc(r.title)+'</h4><p>'+esc(r.body||"")+(r.location_label?" · "+esc(r.location_label):"")+'</p></div></article>';}).join("");target.insertAdjacentHTML("beforeend",'<div class="timeline-track">'+html+'</div>');target.querySelector(".empty-state")?.remove();return;}if(key==="thread"){target.querySelector(".empty-state")?.remove();return;}
+      if(key==="timeline"){const html=remote.map(r=>{const d=r.rawDate?new Date(r.rawDate):null;const stamp=d&&!Number.isNaN(d.getTime())?d.toLocaleDateString("zh-TW",{month:"2-digit",day:"2-digit"}):esc(r.date||"");return '<article class="timeline-event"><time class="timeline-date">'+stamp+'</time><span class="timeline-pin"></span><div class="timeline-copy"><span>'+esc(canon[r.canon_status]||r.tag||"EVENT")+'</span><h4>'+esc(r.title)+'</h4><p>'+esc(r.body||"")+(r.location_label?" · "+esc(r.location_label):"")+'</p></div></article>';}).join("");target.insertAdjacentHTML("beforeend",'<div class="timeline-track">'+html+'</div>');target.querySelector(".empty-state")?.remove();return;}if(key==="thread"){target.querySelector(".empty-state")?.remove();return;}}
       const list=target.querySelector(".record-list,.chat-list,.contact-list,.social-feed,.project-board,.wallet-ledger,.call-list,.collection-shelf,.note-paper");
       const markup=remote.map(r=>renderRemoteItem(key,r)).join("");
       if(list){list.insertAdjacentHTML("beforeend",markup);target.querySelector(".empty-state")?.remove();}
@@ -300,7 +300,7 @@
     box.querySelector(".project-activity").innerHTML=error?"無法讀取專案明細。":items.length?items.map(e=>'<article class="project-activity-item"><small>'+esc(e.occurred_at?new Date(e.occurred_at).toLocaleString("zh-TW"):"")+' · '+esc(e.event_type)+'</small><strong>'+esc(e.title)+'</strong><p>'+esc(e.body||"")+'</p></article>').join(""):"目前沒有專案明細。";
   }
   async function loadPhotos(target){
-    if(!supabase||!currentSession){showEmptyState(target,"尚未連接資料庫。");return;}try{const {data:rows,error}=await supabase.from("ito_media").select("id,caption,taken_at,album,data_base64,mime_type,file_name,metadata").order("taken_at",{ascending:false}).limit(30);if(error||!rows?.length)return;
+    if(!supabase||!currentSession){showEmptyState(target,"尚未連接資料庫。");return;}try{const {data:rows,error}=await supabase.from("ito_media").select("id,caption,taken_at,album,data_base64,mime_type,file_name").order("taken_at",{ascending:false}).limit(30);if(error||!rows?.length)return;
       const html=rows.map(r=>'<div class="photo-record">'+(r.data_base64&&r.mime_type?'<img src="data:'+esc(r.mime_type)+';base64,'+r.data_base64+'" alt="">':'<div class="photo-empty photo-concept"><span>'+esc(r.album||"PHOTO")+'</span><strong>'+esc(r.metadata?.visual_note||"影像紀錄")+'</strong><small>VISUAL NOTE · NO IMAGE FILE</small></div>')+'<strong>'+esc(r.caption||r.file_name||r.album||"未命名")+'</strong><small>'+esc(r.album||"")+'</small></div>').join("");target.insertAdjacentHTML("beforeend",'<div class="album-grid remote-photos">'+html+'</div>');target.querySelector(".empty-state")?.remove();
     }catch(e){console.warn("photos",e);}
   }
@@ -351,9 +351,21 @@
       if(prev||next||track){const count=data.music.length;musicIndex=track?Number(track.dataset.musicIndex):(musicIndex+(next?1:count-1))%count;renderMusic($("appWindowContent"));return;}
       const play=e.target.closest(".play-button");if(play){const paused=play.dataset.paused==="true";play.dataset.paused=String(!paused);play.innerHTML=paused?'<i data-lucide="pause"></i>':'<i data-lucide="play"></i>';renderLucide();return;}
       if(e.target.closest("#clearAppDate")){const f=$("appDateFilter");if(f)f.value="";filterByDate("");return;}
-      const project=e.target.closest("[data-work-project]");if(project){openProjectDetail(project.dataset.workProject);return;}
-      const threadNode=e.target.closest("[data-thread-node]");
+      const project=e.target.closest("[data-work-project]");if(project){openProjectDetail(project.dataset.workProject);return;}\n      const threadNode=e.target.closest("[data-thread-node]");
       if(threadNode){
         document.querySelectorAll("[data-thread-node]").forEach(n=>n.classList.toggle("selected",n===threadNode));loadThreadNode(threadNode.dataset.threadNode);return;
       }
-;
+
+
+    });
+    $("signout").addEventListener("click",async()=>{await supabase.auth.signOut();await enterApp(null);});
+  }
+    async function init(){
+    updateClock();setInterval(updateClock,15000);bind();renderLucide();new MutationObserver(()=>{if(!$("appWindow").classList.contains("hidden"))setupDateSearch();}).observe($("appWindowContent"),{childList:true});try{setScreenBrightness(localStorage.getItem("ito-os:brightness")||100);}catch(e){setScreenBrightness(100);}authMode("signin");
+    if(!configured){showView("auth");notice("尚未設定 Supabase 連線，請檢查 config.js。");return;}
+    if(!window.supabase?.createClient){showView("auth");notice("Supabase SDK 載入失敗，請檢查網路連線。");return;}
+    supabase=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_PUBLISHABLE_KEY);attachDataApi();showView("auth");notice("正在確認登入狀態…");
+    try{const {data,error}=await supabase.auth.getSession();if(error)notice("登入狀態讀取失敗："+error.message);await enterApp(data?.session||null);}catch(e){showView("auth");notice("連線初始化失敗："+(e?.message||"請重新整理頁面"));}
+  }
+  document.addEventListener("DOMContentLoaded",init);
+})();
