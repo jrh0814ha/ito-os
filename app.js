@@ -3,6 +3,7 @@
   const config = window.ITO_CONFIG;
   const configured = config && config.SUPABASE_URL && config.SUPABASE_PUBLISHABLE_KEY &&
     !config.SUPABASE_URL.includes("YOUR_PROJECT") && !config.SUPABASE_PUBLISHABLE_KEY.includes("your_key");
+  let currentApp = null, musicIndex = 0;
   let supabase, currentSession = null, busy = false, homePage = 0, touchX = 0, touchY = 0, calendarOffset = 0, selectedCalendarDate = null;
   const VIEW_KEY_PREFIX = "ito-os:view:";
   function viewKey(){return VIEW_KEY_PREFIX+(currentSession?.user?.id||"guest");}
@@ -125,7 +126,7 @@
   function card(item){return '<article class="app-data-row"><div class="record-meta"><span>'+esc(item.date||"")+'</span><span class="record-tag">'+esc(item.tag||"")+'</span></div><strong>'+esc(item.title)+'</strong><p>'+esc(item.body||"").replace(/\n/g,"<br>")+'</p></article>';}
   function panel(title,sub,items){return '<div class="app-intro"><p class="eyebrow">PERSONAL ARCHIVE</p><h3>'+esc(title)+'</h3><p>'+esc(sub)+'</p></div><div class="record-list">'+items.map(card).join("")+'</div>';}
   function openApp(key){
-    saveView(key);$("homeScreen").classList.add("hidden");$("appWindow").classList.remove("hidden");$("appWindowTitle").textContent=names[key]||"APP";const target=$("appWindowContent");
+    currentApp=key;saveView(key);$("homeScreen").classList.add("hidden");$("appWindow").classList.remove("hidden");$("appWindowTitle").textContent=names[key]||"APP";const target=$("appWindowContent");
     const rows=data[key]||[];
     const intro=(eyebrow,title,desc)=>'<div class="app-intro"><p class="eyebrow">'+eyebrow+'</p><h3>'+title+'</h3><p>'+desc+'</p></div>';
     const list=items=>'<div class="record-list">'+items.map(card).join("")+'</div>';
@@ -156,9 +157,7 @@
     if(key==="phone"){
       target.innerHTML=intro("CALL HISTORY / RECENT","通話紀錄","最近聯絡過的人。")+'<div class="call-list">'+rows.map(r=>'<article><div class="call-symbol">↙</div><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.date)+' · '+esc(r.tag)+'</small></div><span>'+esc(r.body.split("·")[0])+'</span></article>').join("")+'</div>';return;
     }
-    if(key==="music"){
-      target.innerHTML='<div class="music-player"><div class="music-art"><div class="vinyl"></div><span>ITO / AFTER HOURS</span></div><p class="eyebrow">NOW PLAYING</p><h3>凌晨之後</h3><p class="music-subtitle">A quiet playlist for late hours</p><div class="music-progress"><i></i></div><div class="music-times"><span>01:42</span><span>04:18</span></div><div class="music-controls"><button>⏮</button><button class="play-button">Ⅱ</button><button>⏭</button></div></div><h4 class="section-kicker">UP NEXT</h4>'+list(rows);return;
-    }
+    if(key==="music"){musicIndex=0;renderMusic(target);return;}
     if(key==="collection"){
       target.innerHTML=intro("PERSONAL CABINET / SAVED","私人收藏","留下喜歡的書、電影、物件與聲音。")+'<div class="collection-shelf">'+rows.map((r,i)=>'<article class="collection-item"><div class="collection-index">0'+(i+1)+'</div><div><small>'+esc(r.tag)+'</small><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p></div><span>↗</span></article>').join("")+'</div>';loadRemote(key,target);return;
     }
@@ -177,6 +176,22 @@
     }
     if(key==="search"){target.innerHTML=intro("LOCAL INDEX","全機搜尋","搜尋訊息、日記、工作、地點與私人收藏。")+'<input id="deviceSearch" class="search-input" placeholder="輸入關鍵字，例如：白色、阿澤、工作"><div id="searchResults" class="record-list"><p class="subtle">輸入關鍵字開始搜尋。</p></div>';const input=$("deviceSearch");input.addEventListener("input",()=>renderSearch(input.value));return;}
     target.innerHTML=intro("PERSONAL ARCHIVE",names[key]||"私人紀錄","ITO 的私人生活資料。")+list(rows);loadRemote(key,target);
+  }
+  function renderMusic(target){
+    const tracks=data.music,track=tracks[musicIndex%tracks.length];
+    target.innerHTML='<div class="music-player"><div class="music-art"><div class="vinyl"></div><span>ITO / AFTER HOURS</span></div><p class="eyebrow">NOW PLAYING · '+String(musicIndex+1).padStart(2,"0")+' / '+tracks.length+'</p><h3>'+esc(track.title)+'</h3><p class="music-subtitle">'+esc(track.body)+'</p><div class="music-progress"><i></i></div><div class="music-times"><span>01:42</span><span>04:18</span></div><div class="music-controls"><button type="button" class="music-prev" aria-label="上一首"><i data-lucide="skip-back"></i></button><button class="play-button" type="button" aria-label="播放暫停"><i data-lucide="pause"></i></button><button type="button" class="music-next" aria-label="下一首"><i data-lucide="skip-forward"></i></button></div></div><h4 class="section-kicker">PLAYLIST</h4><div class="music-tracklist">'+tracks.map((t,i)=>'<button type="button" class="music-track '+(i===musicIndex?"active":"")+'" data-music-index="'+i+'"><span>'+String(i+1).padStart(2,"0")+'</span><strong>'+esc(t.title)+'</strong><small>'+esc(t.body)+'</small></button>').join("")+'</div>';
+    renderLucide();
+  }
+  function setupDateSearch(){
+    const root=$("appWindowContent");if(!root||["collection","music"].includes(currentApp))return;
+    if(!root.querySelector(".date-filter")){const bar=document.createElement("div");bar.className="date-filter";bar.innerHTML='<label for="appDateFilter">DATE SEARCH</label><div><input id="appDateFilter" type="date"><button type="button" id="clearAppDate">清除</button></div><p class="date-filter-empty" hidden>這一天沒有紀錄。</p>';root.prepend(bar);}
+  }
+  function filterByDate(value){
+    const root=$("appWindowContent");if(!root)return;const q=value?value.split("-"):[];
+    const candidates=q.length?[value,q[1]+"/"+q[2],q[1]+"/"+Number(q[2]),q[1]+"月"+Number(q[2])+"日",q[1]+"-"+q[2]]:[];
+    const items=[...root.querySelectorAll("article")].filter(el=>!el.closest(".date-filter"));
+    items.forEach(el=>{el.hidden=!!value&&!candidates.some(x=>(el.textContent||"").includes(x));});
+    const empty=root.querySelector(".date-filter-empty");if(empty)empty.hidden=!value||items.some(el=>!el.hidden);
   }
   function renderCalendar(target){
     const base=new Date(2026,10+calendarOffset,1),year=base.getFullYear(),month=base.getMonth(),first=new Date(year,month,1).getDay(),days=new Date(year,month+1,0).getDate();
@@ -242,11 +257,15 @@
     $("closeSearch").addEventListener("click",hideSystemSearch);
     $("systemSearchInput").addEventListener("input",e=>runSystemSearch(e.target.value));
     $("searchOverlay").addEventListener("click",e=>{const term=e.target.closest("[data-search-term]");if(term){$("systemSearchInput").value=term.dataset.searchTerm;runSystemSearch(term.dataset.searchTerm);return;}const result=e.target.closest("[data-result-app]");if(result){hideSystemSearch();openApp(result.dataset.resultApp);}});
+    $("appWindowContent").addEventListener("input",e=>{if(e.target.id==="appDateFilter")filterByDate(e.target.value);});
     $("appWindowContent").addEventListener("click",e=>{
       const month=e.target.closest("[data-calendar-month]");if(month){calendarOffset+=Number(month.dataset.calendarMonth);selectedCalendarDate=null;renderCalendar($("appWindowContent"));return;}
       const day=e.target.closest("[data-calendar-date]");if(day){selectedCalendarDate=day.dataset.calendarDate;renderCalendar($("appWindowContent"));const slot=$("calendarSelected");const entries=data.calendar.filter(x=>x.date.includes(selectedCalendarDate.slice(5).replace("-","/"))||x.date.includes(selectedCalendarDate));slot.innerHTML='<span>SELECTED DAY</span><h4>'+esc(selectedCalendarDate)+'</h4><p>'+(entries.length?entries.map(x=>esc(x.title)+" · "+esc(x.body)).join("<br>"):"目前沒有安排。")+'</p>';return;}
       const like=e.target.closest(".social-actions span");if(like){like.classList.toggle("liked");like.textContent=like.classList.contains("liked")?"♥ 已喜歡":"♡ 喜歡";return;}
-      const play=e.target.closest(".play-button");if(play){const paused=play.textContent==="▶";play.textContent=paused?"Ⅱ":"▶";return;}
+      const prev=e.target.closest(".music-prev"),next=e.target.closest(".music-next"),track=e.target.closest("[data-music-index]");
+      if(prev||next||track){const count=data.music.length;musicIndex=track?Number(track.dataset.musicIndex):(musicIndex+(next?1:count-1))%count;renderMusic($("appWindowContent"));return;}
+      const play=e.target.closest(".play-button");if(play){const paused=play.dataset.paused==="true";play.dataset.paused=String(!paused);play.innerHTML=paused?'<i data-lucide="pause"></i>':'<i data-lucide="play"></i>';renderLucide();return;}
+      if(e.target.closest("#clearAppDate")){const f=$("appDateFilter");if(f)f.value="";filterByDate("");return;}
       const threadNode=e.target.closest("[data-thread-node]");
       if(threadNode){
         const info={ito:["ROOT / ITO","生活的中心","工作、朋友、日常與私人想法都從這裡延伸。"],people:["PEOPLE / CONNECTIONS","重要的人","阿澤、知夏，以及在共同經歷中逐漸建立的關係。"],events:["EVENTS / HISTORY","發生過的事","把事件依時間整理，連回當時參與的人與留下的紀錄。"],world:["WORLD / CANON","世界觀設定","既定設定、共同經歷、生活補完與草稿各自分層，不互相覆蓋。"],life:["DAILY / ROUTINE","自己的日常","工作、散步、閱讀、消費與那些沒有特別原因的小事。"],thoughts:["PRIVATE / INNER VOICE","私人想法","日記、未寄出的訊息，以及不一定會說出口的念頭。"]};
@@ -259,7 +278,7 @@
     $("signout").addEventListener("click",async()=>{await supabase.auth.signOut();await enterApp(null);});
   }
     async function init(){
-    updateClock();setInterval(updateClock,15000);bind();renderLucide();try{setScreenBrightness(localStorage.getItem("ito-os:brightness")||100);}catch(e){setScreenBrightness(100);}authMode("signin");
+    updateClock();setInterval(updateClock,15000);bind();renderLucide();new MutationObserver(()=>{if(!$("appWindow").classList.contains("hidden"))setupDateSearch();}).observe($("appWindowContent"),{childList:true});try{setScreenBrightness(localStorage.getItem("ito-os:brightness")||100);}catch(e){setScreenBrightness(100);}authMode("signin");
     if(!configured){showView("auth");notice("尚未設定 Supabase 連線，請檢查 config.js。");return;}
     if(!window.supabase?.createClient){showView("auth");notice("Supabase SDK 載入失敗，請檢查網路連線。");return;}
     supabase=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_PUBLISHABLE_KEY);showView("auth");notice("正在確認登入狀態…");
