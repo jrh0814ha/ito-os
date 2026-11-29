@@ -409,3 +409,21 @@ button{touch-action:manipulation}
  .dock{min-height:68px;padding:5px 6px}
  .dock .app-glyph{width:35px;height:35px}
 }
+
+
+/* Display dimmer: visual brightness for the simulated device, persisted by the app */
+#appView:after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;background:rgba(0,0,0,var(--ito-screen-dim,0));border-radius:inherit}
+#appView>.phone-topbar,#appView>#homeScreen,#appView>#appWindow{position:relative;z-index:1}
+#appView>#searchOverlay{z-index:30}
+#appView>.brightness-panel{z-index:31}
+.phone-topbar .icon-button{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:50%;border:1px solid #55494c;background:#302a2e;color:#ded2ce;cursor:pointer}
+.phone-topbar .icon-button svg{width:14px;height:14px;stroke-width:1.7}
+.phone-topbar .user-email{max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brightness-panel{position:absolute;z-index:31;top:53px;right:15px;width:min(285px,calc(100% - 30px));padding:15px 16px 13px;border:1px solid #66545a;border-radius:18px;background:rgba(38,33,39,.97);box-shadow:0 18px 45px #0009;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.brightness-panel.hidden{display:none}
+.brightness-head{display:flex;justify-content:space-between;align-items:center;color:#c6aaa0;font:9px "DM Mono";letter-spacing:.18em}
+.brightness-head button{width:25px;height:25px;border:1px solid #59494e;border-radius:50%;background:#342d33;color:#e9dcd5}
+.brightness-control{display:flex;align-items:center;gap:10px;margin:17px 0 9px;color:#d9c1b5}
+.brightness-control svg{width:17px;height:17px;flex:none}
+.brightness-control input{width:100%;accent-color:#c5a293;cursor:pointer}
+.brightness-panel>p{font-size:10px;color:#a99b9e;margin:0}
