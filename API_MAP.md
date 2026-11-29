@@ -1,0 +1,39 @@
+# ITO OS Data API Map
+
+The app is a static HTML/CSS/JavaScript client using the Supabase JS Data API with the signed-in user's session and publishable key. It does not use a custom server. Never put a service-role or secret key in browser code.
+
+## App-to-table mapping
+
+| App | Table(s) | Primary fields |
+|---|---|---|
+| Messages | ito_messages | conversation_key, sender_name, recipient_name, content, sent_at, is_group |
+| Journal | ito_journal | entry_date, title, content, mood, canon_status |
+| Contacts | ito_contacts | name, relationship, profile |
+| Calendar | ito_events | event_type, title, body, occurred_at, location_label, participants, canon_status |
+| Timeline | ito_events | same event source, rendered chronologically |
+| Work | ito_projects | title, description, status, progress, started_at, due_at, priority |
+| Notes | ito_notes | title, content, category, is_pinned, reminder_at, tags |
+| Social | ito_social_posts | author_contact_id, author_name, content, posted_at, visibility, media_ids |
+| Wallet | ito_transactions | title, amount, currency, transaction_type, category, merchant, occurred_at |
+| Calls | ito_call_logs | contact_id, contact_name, direction, started_at, duration_seconds, call_type |
+| Music | ito_playlists + ito_tracks | playlist metadata and ordered tracks with artist, album and duration |
+| Collection | ito_collections | title, description, category, creator, acquired_at, external_url |
+| Places | ito_places | name, address, latitude, longitude, visited_at, category, rating |
+| Health | ito_health_logs | metric, value_numeric/value_text, unit, measured_at |
+| Thread | ito_relationships + ito_contacts + ito_events | directed relationship edges and linked people/events |
+| Photos | ito_media | storage_path/data_base64, mime_type, caption, taken_at, album |
+
+ito_records remains available as a flexible extension table, not the primary store for the apps above.
+
+## Provenance
+
+Domain records carry canon_status (established_canon, confirmed_in_chat, fictional_extension, draft), source (for example user_confirmed, chat_history, ito_authored, imported), and metadata. Defaults are fictional_extension and ito_authored. Only mark a record confirmed when its source supports that claim.
+
+## API and security
+
+- Read/write through supabase.from(table) in the authenticated browser client.
+- RLS restricts each new table to owner_id = auth.uid().
+- New domain tables grant CRUD to authenticated and revoke access from anon.
+- Never expose the service-role key.
+- Query only the app's own table, order by its date field, and limit result sets.
+- Keep Base64 media small; migrate large media to object storage later.
