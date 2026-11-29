@@ -454,3 +454,24 @@ button{touch-action:manipulation}
 .phone-topbar{gap:8px}
 .phone-topbar #phoneDate{flex:1;min-width:0}
 .phone-topbar .icon-button{width:30px;height:30px}
+
+
+/* Date search shared by dated apps */
+.date-filter{position:sticky;top:0;z-index:4;padding:10px 0 12px;margin:0 0 14px;background:linear-gradient(180deg,#211f25 82%,transparent);display:flex;flex-direction:column;gap:7px}
+.date-filter>label{font:9px "DM Mono";letter-spacing:.16em;color:#b69a90}
+.date-filter>div{display:flex;gap:8px;align-items:center}
+.date-filter input{min-width:0;flex:1;padding:10px 12px;border:1px solid #594b50;border-radius:11px;background:#2d272e;color:#eee2dc;color-scheme:dark;font:11px "DM Mono"}
+.date-filter button{padding:9px 13px;border:1px solid #594b50;border-radius:10px;background:#352d34;color:#ddcec7;font-size:10px}
+.date-filter-empty{font-size:11px;color:#a99b9e;padding:12px 2px;margin:0}
+.music-controls{display:flex;justify-content:center;align-items:center;gap:24px;margin-top:18px}
+.music-controls button{display:grid;place-items:center;width:43px;height:43px;border:1px solid #6b5759;border-radius:50%;background:#332b32;color:#eadbd3}
+.music-controls .play-button{width:54px;height:54px;background:#8a6e70;color:#fff;border-color:#b99a91}
+.music-controls svg{width:19px;height:19px;stroke-width:1.7}
+.music-tracklist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.music-track{display:grid;grid-template-columns:28px 1fr;gap:3px 10px;text-align:left;padding:11px 12px;border:1px solid #494047;border-radius:11px;background:#252228;color:#e8ded9}
+.music-track>span{grid-row:span 2;font:10px "DM Mono";color:#b69a90;align-self:center}
+.music-track strong{font-size:11px;font-weight:550}
+.music-track small{font-size:9px;color:#a99b9e}
+.music-track.active{border-color:#987c78;background:#30272f}
+.back-button{font-size:0}
+.back-button:before{content:"‹";font-size:24px;line-height:1}
