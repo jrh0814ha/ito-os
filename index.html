@@ -2,10 +2,10 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10151d"><title>ITO OS · Personal Life System</title>
+<meta name="theme-color" content="#141316"><title>ITO OS · Personal Life System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=7">
+<link rel="stylesheet" href="./styles.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js?v=4"></script><script>
 window.addEventListener("error", function(event) {
@@ -38,8 +38,8 @@ window.addEventListener("unhandledrejection", function(event) {
 <header class="phone-topbar"><span id="phoneDate"></span><span id="userEmail" class="user-email"></span><button id="signout" class="icon-button" title="登出">↗</button></header>
 <section id="homeScreen" class="home-screen">
 <div class="home-greeting"><p class="eyebrow">ITO · PERSONAL DEVICE</p><h1 id="homeClock">--:--</h1><p id="homeDay"></p></div>
-<div id="appPages" class="app-pages">
-<div class="app-page" data-page="0">
+<section class="home-feature"><div class="feature-top"><span>PERSONAL LOG / 11.30</span><span>MONDAY</span></div><div class="feature-body"><div class="feature-copy"><p>THE QUIET HOURS</p><h2>把日子，<br>慢慢收好。</h2><span>十一月生活紀錄 · 09 entries</span></div><div class="feature-art" aria-hidden="true"><i class="art-orbit orbit-a"></i><i class="art-orbit orbit-b"></i><i class="art-core"></i></div></div><button class="feature-link" data-app="timeline">查看本月紀錄 <span>↗</span></button></section>\n<div id="appPages" class="app-pages">
+<div class="app-page" data-page="0"><div class="app-page-heading"><span>DAILY / LIFE</span><small>日常生活</small></div>
 <button class="app-icon" data-app="calendar"><span class="app-glyph glyph-calendar">31</span><span>行事曆</span></button>
 <button class="app-icon" data-app="messages"><span class="app-glyph glyph-message">✉</span><span>訊息</span></button>
 <button class="app-icon" data-app="journal"><span class="app-glyph glyph-journal">▤</span><span>日記</span></button>
@@ -49,7 +49,7 @@ window.addEventListener("unhandledrejection", function(event) {
 <button class="app-icon" data-app="social"><span class="app-glyph glyph-social">◎</span><span>朋友圈</span></button>
 <button class="app-icon" data-app="wallet"><span class="app-glyph glyph-wallet">$</span><span>錢包</span></button>
 </div>
-<div class="app-page" data-page="1">
+<div class="app-page" data-page="1"><div class="app-page-heading"><span>PERSONAL / MORE</span><small>個人領域</small></div>
 <button class="app-icon" data-app="work"><span class="app-glyph glyph-work">▦</span><span>工作</span></button>
 <button class="app-icon" data-app="notes"><span class="app-glyph glyph-notes">✎</span><span>備忘錄</span></button>
 <button class="app-icon" data-app="health"><span class="app-glyph glyph-health">＋</span><span>健康</span></button>
