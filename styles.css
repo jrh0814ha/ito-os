@@ -475,3 +475,27 @@ button{touch-action:manipulation}
 .music-track.active{border-color:#987c78;background:#30272f}
 .back-button{font-size:0}
 .back-button:before{content:"‹";font-size:24px;line-height:1}
+
+
+/* Home widgets and clearer breathing room before the dock */
+.home-widgets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:none;margin:0 1px 14px}
+.home-widget{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-width:0;height:102px;padding:11px 12px;border:1px solid #51464b;border-radius:15px;background:linear-gradient(145deg,#332b32,#242229);color:#eee2dc;text-align:left;overflow:hidden}
+.home-widget:active{transform:scale(.985)}
+.widget-kicker{font:8px "DM Mono";letter-spacing:.14em;color:#b89b91}
+.widget-date{position:absolute;right:13px;top:20px;font:34px "DM Mono";letter-spacing:-.08em;color:#e8d9d1}
+.widget-title{font-size:12px;font-weight:550;margin-top:auto}
+.widget-foot{display:flex;align-items:center;gap:5px;font-size:9px;color:#ae9b9a}
+.widget-foot svg{width:11px;height:11px}
+.listening-widget{background:linear-gradient(145deg,#44343a,#28252d)}
+.widget-disc{position:absolute;right:14px;top:24px;width:37px;height:37px;display:grid;place-items:center;border:1px solid #967a79;border-radius:50%;color:#d8bdb0;background:radial-gradient(circle,#81656a 0 20%,#302831 22% 100%)}
+.widget-disc svg{width:16px;height:16px}
+.page-dots{padding-bottom:10px}
+.dock{margin-top:13px;margin-bottom:3px}
+.app-pages{margin-bottom:2px}
+@media(max-height:780px){
+ .home-widgets{gap:7px;margin-bottom:9px}
+ .home-widget{height:86px;padding:9px 10px}
+ .widget-date{font-size:29px}
+ .dock{margin-top:10px}
+ .page-dots{padding-bottom:8px}
+}
