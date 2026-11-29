@@ -52,6 +52,16 @@ export default function App() {
 
   useEffect(() => {
     if (!supabase || !session?.user) { setEvents([]); return }
+    supabase.from('ito_profiles').upsert({
+      owner_id: session.user.id,
+      display_name: 'ITO',
+    }, { onConflict: 'owner_id', ignoreDuplicates: true }).then(({ error }) => {
+      if (error) setSaveMessage(`建立角色資料失敗：${error.message}`)
+    })
+  }, [session])
+
+  useEffect(() => {
+    if (!supabase || !session?.user) { setEvents([]); return }
     let alive = true
     setEventsLoading(true)
     supabase.from('ito_events').select('id,title,body,event_type,occurred_at,canon_status,source')
