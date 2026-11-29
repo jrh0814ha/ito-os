@@ -300,7 +300,7 @@
     box.querySelector(".project-activity").innerHTML=error?"無法讀取專案明細。":items.length?items.map(e=>'<article class="project-activity-item"><small>'+esc(e.occurred_at?new Date(e.occurred_at).toLocaleString("zh-TW"):"")+' · '+esc(e.event_type)+'</small><strong>'+esc(e.title)+'</strong><p>'+esc(e.body||"")+'</p></article>').join(""):"目前沒有專案明細。";
   }
   async function loadPhotos(target){
-    if(!supabase||!currentSession){showEmptyState(target,"尚未連接資料庫。");return;}try{const {data:rows,error}=await supabase.from("ito_media").select("id,caption,taken_at,album,data_base64,mime_type,file_name").order("taken_at",{ascending:false}).limit(30);if(error||!rows?.length)return;
+    if(!supabase||!currentSession){showEmptyState(target,"尚未連接資料庫。");return;}try{const {data:rows,error}=await supabase.from("ito_media").select("id,caption,taken_at,album,data_base64,mime_type,file_name,metadata").order("taken_at",{ascending:false}).limit(30);if(error||!rows?.length)return;
       const html=rows.map(r=>'<div class="photo-record">'+(r.data_base64&&r.mime_type?'<img src="data:'+esc(r.mime_type)+';base64,'+r.data_base64+'" alt="">':'<div class="photo-empty photo-concept"><span>'+esc(r.album||"PHOTO")+'</span><strong>'+esc(r.metadata?.visual_note||"影像紀錄")+'</strong><small>VISUAL NOTE · NO IMAGE FILE</small></div>')+'<strong>'+esc(r.caption||r.file_name||r.album||"未命名")+'</strong><small>'+esc(r.album||"")+'</small></div>').join("");target.insertAdjacentHTML("beforeend",'<div class="album-grid remote-photos">'+html+'</div>');target.querySelector(".empty-state")?.remove();
     }catch(e){console.warn("photos",e);}
   }
