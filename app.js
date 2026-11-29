@@ -27,8 +27,8 @@
         if(!apiTables.has(table))throw new Error("Unsupported ITO table");
         if(!currentSession?.user?.id)throw new Error("Sign in required");
         const row={...payload,owner_id:currentSession.user.id};
-        if("source" in row===false)row.source="ito_authored";
-        if("canon_status" in row===false)row.canon_status="fictional_extension";
+        if(!("source" in row))row.source="ito_authored";
+        if(!("canon_status" in row))row.canon_status="fictional_extension";
         const {data,error}=await supabase.from(table).insert(row).select().single();
         if(error)throw error;return data;
       },
@@ -189,6 +189,17 @@
     out.innerHTML=found.length?found.map(card).join(""):'<p class="subtle">沒有找到相關紀錄。</p>';
   }
   function showEmptyState(target,label="目前沒有紀錄"){if(!target||target.querySelector(".empty-state"))return;target.insertAdjacentHTML("beforeend",'<div class="empty-state"><span>NO RECORDS</span><p>'+esc(label)+'</p></div>');}
+  function renderRemoteItem(key,r){
+    if(key==="messages")return '<article class="chat-preview"><div class="chat-avatar">'+esc((r.title||"?").slice(0,1))+'</div><div class="chat-preview-main"><div><strong>'+esc(r.title)+'</strong><time>'+esc(r.date)+'</time></div><p>'+esc(r.body)+'</p></div></article>';
+    if(key==="contacts")return '<article class="contact-row"><div class="contact-avatar">'+esc((r.title||"?").slice(0,1))+'</div><div><strong>'+esc(r.title)+'</strong><p>'+esc(r.body)+'</p></div></article>';
+    if(key==="social")return '<article class="social-post"><div class="social-author"><strong>'+esc(r.title)+'</strong><small>'+esc(r.date)+'</small></div><p>'+esc(r.body)+'</p></article>';
+    if(key==="work")return '<article class="project-card"><div><span>PROJECT</span><small>'+esc(r.status||"")+'</small></div><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p><div class="project-progress"><i style="width:'+Math.max(0,Math.min(100,Number(r.progress)||0))+'%"></i></div></article>';
+    if(key==="wallet"){const amount=Number(r.amount||0);const sign=r.transaction_type==="expense"?"−":r.transaction_type==="income"?"+":"";return '<article><div class="ledger-icon">'+(r.transaction_type==="income"?"＋":r.transaction_type==="expense"?"－":"↔")+'</div><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.date)+' · '+esc(r.category||"")+'</small></div><b>'+sign+esc(r.currency||"TWD")+' '+amount.toLocaleString("zh-TW")+'</b></article>';}
+    if(key==="phone")return '<article><div class="call-symbol">'+(r.direction==="missed"?"!":r.direction==="incoming"?"↙":"↗")+'</div><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.date)+' · '+esc(r.direction==="missed"?"未接":r.direction==="incoming"?"來電":"撥出")+'</small></div><span>'+Math.floor((r.duration_seconds||0)/60)+' 分</span></article>';
+    if(key==="notes")return '<article><span>'+esc(r.date)+'</span><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p></article>';
+    if(key==="collection")return '<article class="collection-item"><div><small>'+esc(r.category||"")+'</small><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p></div></article>';
+    return card(r);
+  }
   async function loadRemote(key,target){
     if(!supabase||!currentSession){showEmptyState(target,"尚未連接資料庫。");return;}
     const map={messages:["ito_messages","*","sent_at"],journal:["ito_journal","*","entry_date"],contacts:["ito_contacts","*","created_at"],calendar:["ito_events","*","occurred_at"],timeline:["ito_events","*","occurred_at"],work:["ito_projects","*","updated_at"],notes:["ito_notes","*","updated_at"],health:["ito_health_logs","*","measured_at"],collection:["ito_collections","*","created_at"],places:["ito_places","*","visited_at"],social:["ito_social_posts","*","posted_at"],wallet:["ito_transactions","*","occurred_at"],phone:["ito_call_logs","*","started_at"],music:["ito_tracks","*,playlist:ito_playlists(title)","track_order"],thread:["ito_relationships","*","created_at"]};
@@ -226,7 +237,7 @@
       if(key==="music"){data.music=remote;musicIndex=0;renderMusic(target);return;}
       if(key==="timeline"||key==="thread"){target.insertAdjacentHTML("beforeend",'<div class="record-list">'+remote.map(card).join("")+'</div>');target.querySelector(".empty-state")?.remove();return;}
       const list=target.querySelector(".record-list,.chat-list,.contact-list,.social-feed,.project-board,.wallet-ledger,.call-list,.collection-shelf,.note-paper");
-      const markup=remote.map(card).join("");
+      const markup=remote.map(r=>renderRemoteItem(key,r)).join("");
       if(list){list.insertAdjacentHTML("beforeend",markup);target.querySelector(".empty-state")?.remove();}
       else{target.insertAdjacentHTML("beforeend",'<div class="record-list">'+markup+'</div>');target.querySelector(".empty-state")?.remove();}
     }catch(e){console.warn("remote records",e);showEmptyState(target,"資料讀取失敗，請稍後重試。");}
