@@ -6,7 +6,7 @@
   const statusLabels = { established_canon:"既定設定", confirmed_in_chat:"對話確認", fictional_extension:"劇情延伸", draft:"草稿" };
   let supabase, authMode = "signin", currentSession = null, busy = false;
   function message(id, text) { const el=$(id); el.textContent=text; el.classList.toggle("hidden",!text); }
-  function setBusy(value) { busy=value; $("authSubmit").disabled=value; $("saveEvent").disabled=value; }
+  function setBusy(value) { busy=value; $("authSubmit").disabled=value; }
   function updateClock() {
     const now=new Date(), time=now.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false});
     const date=now.toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"});
@@ -87,27 +87,10 @@
     currentSession=session; if(!session){showView("auth");$("userEmail").textContent="";$("eventList").innerHTML="";return;}
     showView("app"); $("userEmail").textContent=session.user.email||"";
     try {
-      const {error:profileError}=await supabase.from("ito_profiles").upsert(
-        {owner_id:session.user.id,display_name:"ITO"},
-        {onConflict:"owner_id",ignoreDuplicates:true}
-      );
-      if(profileError) message("appMessage","建立角色資料失敗："+profileError.message);
       await loadEvents();
     } catch (error) {
       message("appMessage","載入資料失敗："+(error?.message || "請重新整理頁面"));
     }
-  }
-  async function addEvent(e) {
-    e.preventDefault(); if(busy||!currentSession)return;
-    const title=$("eventTitle").value.trim(); if(!title)return;
-    setBusy(true); message("appMessage","");
-    const {error}=await supabase.from("ito_events").insert({
-      owner_id:currentSession.user.id,title,body:$("eventBody").value.trim()||null,event_type:$("eventType").value,
-      occurred_at:new Date().toISOString(),canon_status:$("canonStatus").value,source:"ito_os_web"
-    });
-    if(error) message("appMessage","儲存失敗："+error.message);
-    else { $("composer").reset(); $("composer").classList.add("hidden"); message("appMessage","紀錄已儲存。"); await loadEvents(); }
-    setBusy(false);
   }
   async function init() {
     updateClock(); setInterval(updateClock,15000);
@@ -116,9 +99,7 @@
     $("signupTab").addEventListener("click", () => setAuthMode("signup"));
     $("authSubmit").dataset.mode = "signin";
     setAuthMode("signin");
-    $("authForm").addEventListener("submit",handleAuth); $("composer").addEventListener("submit",addEvent);
-    $("toggleComposer").addEventListener("click",()=>$("composer").classList.toggle("hidden"));
-    $("cancelComposer").addEventListener("click",()=>$("composer").classList.add("hidden"));
+    $("authForm").addEventListener("submit",handleAuth);
     $("signout").addEventListener("click",async()=>{ await supabase.auth.signOut(); await enterApp(null); });
     if(!configured){showView("auth");$("authView").innerHTML='<div class="brand-mark">◎</div><p class="eyebrow">CONFIGURATION REQUIRED</p><h1>尚未設定資料庫連線</h1><p class="intro">請複製 config.example.js 為 config.js，填入 Supabase Project URL 與 Publishable Key。</p>';return;}
     if(!window.supabase?.createClient){showView("auth");message("authMessage","Supabase SDK 載入失敗，請檢查網路連線。");return;}
