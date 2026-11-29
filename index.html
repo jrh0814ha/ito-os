@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#141316"><title>ITO OS · Personal Life System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=22">
+<link rel="stylesheet" href="./styles.css?v=23">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js?v=4"></script>
 <script defer src="https://unpkg.com/lucide@1.84.0/dist/umd/lucide.min.js"></script><script>
@@ -24,7 +24,7 @@ window.addEventListener("unhandledrejection", function(event) {
   }
 });
 </script>
-<script defer src="./app.js?v=27" onerror="document.getElementById('authMessage').textContent='初始化診斷：app.js 載入失敗，請檢查 GitHub Pages 部署或檔案路徑。';"></script>
+<script defer src="./app.js?v=28" onerror="document.getElementById('authMessage').textContent='初始化診斷：app.js 載入失敗，請檢查 GitHub Pages 部署或檔案路徑。';"></script>
 </head>
 <body><main class="shell">
 <div class="status"><span id="clock">--:-- <small id="today"></small></span><span>● PRIVATE DEVICE</span></div>
@@ -62,5 +62,5 @@ window.addEventListener("unhandledrejection", function(event) {
 <section id="brightnessPanel" class="brightness-panel hidden" aria-hidden="true"><div class="brightness-head"><span>DISPLAY</span><button id="closeBrightness" type="button" aria-label="關閉亮度">✕</button></div><div class="brightness-control"><i data-lucide="sun-dim"></i><input id="brightnessSlider" type="range" min="35" max="100" value="100" aria-label="螢幕亮度"><i data-lucide="sun"></i></div><p>調整 ITO OS 螢幕亮度</p></section><section id="brightnessPanel" class="brightness-panel hidden" aria-hidden="true"><div class="brightness-head"><span>DISPLAY</span><button id="closeBrightness" type="button" aria-label="關閉亮度">✕</button></div><div class="brightness-control"><i data-lucide="sun-dim"></i><input id="brightnessSlider" type="range" min="35" max="100" value="100" aria-label="螢幕亮度"><i data-lucide="sun"></i></div><p>調整 ITO OS 螢幕亮度</p></section><section id="searchOverlay" class="search-overlay hidden" aria-hidden="true"><div class="search-overlay-head"><span>SEARCH</span><button id="closeSearch" type="button" aria-label="關閉搜尋">✕</button></div><label class="system-search"><i data-lucide="search"></i><input id="systemSearchInput" type="search" placeholder="搜尋 ITO 的手機…" autocomplete="off"></label><div class="search-suggestions"><span>最近搜尋</span><button type="button" data-search-term="工作">工作</button><button type="button" data-search-term="朋友">朋友</button><button type="button" data-search-term="十一月">十一月</button></div><div id="systemSearchResults" class="system-search-results"><p>搜尋訊息、日記、行程與收藏</p></div></section>
 <section id="appWindow" class="app-window hidden"><header class="app-window-header"><button id="backHome" class="back-button" aria-label="返回桌面">‹</button><div><p class="eyebrow">ITO APPLICATION</p><h2 id="appWindowTitle">APP</h2></div></header><div id="appWindowContent" class="app-window-content"></div></section>
 </section>
-<footer><span>ITO OS · BUILD 1.6.5</span><span>PRIVATE / CONTINUOUS WORLD</span></footer>
+<footer><span>ITO OS · BUILD 1.6.6</span><span>PRIVATE / CONTINUOUS WORLD</span></footer>
 </main></body></html>
