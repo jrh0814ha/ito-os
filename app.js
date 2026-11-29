@@ -66,10 +66,10 @@
       target.innerHTML=intro("STUDIO / PROJECTS","工作台","專案進度、正在處理的問題與工作筆記。")+'<h4 class="section-kicker">CURRENT PROJECTS</h4><div class="project-board">'+rows.map((r,i)=>'<article class="project-card"><div><span>0'+(i+1)+' / PROJECT</span><small>'+esc(r.tag)+'</small></div><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p><div class="project-progress"><i style="width:'+(i===0?"72":i===1?"48":"86")+'%"></i></div></article>').join("")+'</div>';loadRemote(key,target);return;
     }
     if(key==="wallet"){
-      target.innerHTML=intro("FINANCE / PERSONAL","錢包","日常支出紀錄。")+'<div class="wallet-ledger">'+rows.map(r=>'<article><div class="ledger-icon">↗</div><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.date)+' · '+esc(r.tag)+'</small></div><b>'+esc((r.body.match(/NT\$ ?[\d,]+/)||[""])[0])+'</b></article>').join("")+'</div>';return;
+      target.innerHTML=intro("FINANCE / PERSONAL","錢包","日常支出紀錄。")+'<div class="wallet-ledger"></div>';loadRemote(key,target);return;
     }
     if(key==="phone"){
-      target.innerHTML=intro("CALL HISTORY / RECENT","通話紀錄","最近聯絡過的人。")+'<div class="call-list">'+rows.map(r=>'<article><div class="call-symbol">↙</div><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.date)+' · '+esc(r.tag)+'</small></div><span>'+esc(r.body.split("·")[0])+'</span></article>').join("")+'</div>';return;
+      target.innerHTML=intro("CALL HISTORY / RECENT","通話紀錄","最近聯絡過的人。")+'<div class="call-list"></div>';loadRemote(key,target);return;
     }
     if(key==="music"){musicIndex=0;renderMusic(target);return;}
     if(key==="collection"){
@@ -156,13 +156,46 @@
   }
   function showEmptyState(target,label="目前沒有紀錄"){if(!target||target.querySelector(".empty-state"))return;target.insertAdjacentHTML("beforeend",'<div class="empty-state"><span>NO RECORDS</span><p>'+esc(label)+'</p></div>');}
   async function loadRemote(key,target){
-    if(!supabase||!currentSession)return;
-    const map={messages:["ito_messages","id,sender_name,recipient_name,content,sent_at","sent_at"],journal:["ito_journal","id,title,content,entry_date,mood","entry_date"],contacts:["ito_contacts","id,name,relationship","created_at"],calendar:["ito_events","id,title,body,occurred_at,event_type,canon_status","occurred_at"],timeline:["ito_events","id,title,body,occurred_at,event_type,canon_status","occurred_at"],work:["ito_records","id,title,content,occurred_at,module","occurred_at"],notes:["ito_records","id,title,content,occurred_at,module","occurred_at"],health:["ito_records","id,title,content,occurred_at,module","occurred_at"],collection:["ito_records","id,title,content,occurred_at,module","occurred_at"],places:["ito_records","id,title,content,occurred_at,module","occurred_at"],social:["ito_records","id,title,content,occurred_at,module","occurred_at"],wallet:["ito_records","id,title,content,occurred_at,module","occurred_at"],phone:["ito_records","id,title,content,occurred_at,module","occurred_at"],music:["ito_records","id,title,content,occurred_at,module","occurred_at"]};
+    if(!supabase||!currentSession){showEmptyState(target,"尚未連接資料庫。");return;}
+    const map={messages:["ito_messages","*","sent_at"],journal:["ito_journal","*","entry_date"],contacts:["ito_contacts","*","created_at"],calendar:["ito_events","*","occurred_at"],timeline:["ito_events","*","occurred_at"],work:["ito_projects","*","updated_at"],notes:["ito_notes","*","updated_at"],health:["ito_health_logs","*","measured_at"],collection:["ito_collections","*","created_at"],places:["ito_places","*","visited_at"],social:["ito_social_posts","*","posted_at"],wallet:["ito_transactions","*","occurred_at"],phone:["ito_call_logs","*","started_at"],music:["ito_tracks","*","track_order"],thread:["ito_relationships","*","created_at"]};
     const spec=map[key];if(!spec)return;
-    try{let query=supabase.from(spec[0]).select(spec[1]).order(spec[2],{ascending:false}).limit(30);if(["work","notes","health","collection","places","social","wallet","phone","music"].includes(key))query=query.eq("module",key);const {data:rows,error}=await query;if(error||!rows?.length)return;
-      const remote=rows.map(r=>({date:r.sent_at||r.entry_date||r.occurred_at||"",title:r.title||r.name||r.sender_name||"未命名",body:(typeof r.content==="string"?r.content:JSON.stringify(r.content||r.relationship||"")),tag:"資料庫"}));
-      if(key==="calendar"){data.calendar=remote.map(r=>{const d=new Date(r.date);return {...r,date:String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")+" · "+d.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false})};});renderCalendar(target);return;}if(key==="music"){data.music=remote;musicIndex=0;renderMusic(target);return;}if(key==="timeline"){target.innerHTML+='<div class="record-list">'+remote.map(card).join("")+'</div>';target.querySelector(".empty-state")?.remove();return;}const list=target.querySelector(".record-list");if(list){list.insertAdjacentHTML("afterbegin",remote.map(card).join(""));target.querySelector(".empty-state")?.remove();}else{target.insertAdjacentHTML("beforeend",'<div class="record-list">'+remote.map(card).join("")+'</div>');target.querySelector(".empty-state")?.remove();}
-    }catch(e){console.warn("remote records",e);}
+    try{
+      let query=supabase.from(spec[0]).select(spec[1]).order(spec[2],{ascending:false,nullsFirst:false}).limit(50);
+      if(key==="music")query=query.order("track_order",{ascending:true});
+      if(key==="thread")query=query.order("created_at",{ascending:false});
+      const {data:rows,error}=await query;
+      if(error){console.warn("ITO data API",key,error);showEmptyState(target,"資料讀取失敗，請稍後重試。");return;}
+      if(!rows?.length){showEmptyState(target);return;}
+      const dateText=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleString("zh-TW",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});};
+      const remote=rows.map(r=>{
+        let title=r.title||r.name||r.metric||r.contact_name||r.author_name||r.relationship_type||"未命名";
+        let body="";
+        if(key==="messages")body=(r.sender_name||"")+(r.recipient_name?" → "+r.recipient_name:"")+": "+r.content;
+        else if(key==="journal")body=r.content||"";
+        else if(key==="contacts")body=r.relationship||r.profile?.summary||"";
+        else if(key==="calendar"||key==="timeline")body=r.body||"";
+        else if(key==="work")body=(r.description||"")+(r.progress!=null?" · "+r.progress+"%":"");
+        else if(key==="notes")body=r.content||"";
+        else if(key==="health")body=[r.value_numeric??r.value_text,r.unit,r.note].filter(Boolean).join(" ");
+        else if(key==="collection")body=[r.creator,r.category,r.description].filter(Boolean).join(" · ");
+        else if(key==="places")body=[r.address,r.note].filter(Boolean).join(" · ");
+        else if(key==="social")body=r.content||"";
+        else if(key==="wallet")body=(r.transaction_type==="expense"?"支出":r.transaction_type==="income"?"收入":"轉帳")+" · "+r.currency+" "+Number(r.amount).toLocaleString("zh-TW")+(r.merchant?" · "+r.merchant:"")+(r.note?" · "+r.note:"");
+        else if(key==="phone")body=(r.direction==="missed"?"未接":r.direction==="incoming"?"來電":"撥出")+" · "+Math.floor((r.duration_seconds||0)/60)+" 分鐘";
+        else if(key==="music")body=[r.artist,r.album].filter(Boolean).join(" · ");
+        else if(key==="thread")body=r.description||r.relationship_type||"";
+        else body=typeof r.content==="string"?r.content:JSON.stringify(r.content||"");
+        const date= r.sent_at||r.entry_date||r.occurred_at||r.started_at||r.measured_at||r.visited_at||r.posted_at||r.created_at||r.updated_at||"";
+        return {id:r.id,date:dateText(date),rawDate:date,title,body,tag:r.canon_status||r.status||r.category||r.event_type||r.source||"" ,...r};
+      });
+      if(key==="calendar"){data.calendar=remote.map(r=>{const d=new Date(r.rawDate);return {...r,date:String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")+" · "+d.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false})};});renderCalendar(target);return;}
+      if(key==="music"){data.music=remote;musicIndex=0;renderMusic(target);return;}
+      if(key==="timeline"||key==="thread"){target.insertAdjacentHTML("beforeend",'<div class="record-list">'+remote.map(card).join("")+'</div>');target.querySelector(".empty-state")?.remove();return;}
+      const list=target.querySelector(".record-list,.chat-list,.contact-list,.social-feed,.project-board,.wallet-ledger,.call-list,.collection-shelf,.note-paper");
+      const markup=remote.map(card).join("");
+      if(list){list.insertAdjacentHTML("beforeend",markup);target.querySelector(".empty-state")?.remove();}
+      else{target.insertAdjacentHTML("beforeend",'<div class="record-list">'+markup+'</div>');target.querySelector(".empty-state")?.remove();}
+    }catch(e){console.warn("remote records",e);showEmptyState(target,"資料讀取失敗，請稍後重試。");}
   }
   async function loadPhotos(target){
     if(!supabase||!currentSession){showEmptyState(target,"尚未連接資料庫。");return;}try{const {data:rows,error}=await supabase.from("ito_media").select("id,caption,taken_at,album,data_base64,mime_type,file_name").order("taken_at",{ascending:false}).limit(30);if(error||!rows?.length)return;
