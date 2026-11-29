@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#10151d"><title>ITO OS · Personal Life System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=6">
+<link rel="stylesheet" href="./styles.css?v=7">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js?v=4"></script><script>
 window.addEventListener("error", function(event) {
@@ -23,7 +23,7 @@ window.addEventListener("unhandledrejection", function(event) {
   }
 });
 </script>
-<script defer src="./app.js?v=11" onerror="document.getElementById('authMessage').textContent='初始化診斷：app.js 載入失敗，請檢查 GitHub Pages 部署或檔案路徑。';"></script>
+<script defer src="./app.js?v=12" onerror="document.getElementById('authMessage').textContent='初始化診斷：app.js 載入失敗，請檢查 GitHub Pages 部署或檔案路徑。';"></script>
 </head>
 <body><main class="shell">
 <div class="status"><span id="clock">--:-- <small id="today"></small></span><span>● PRIVATE DEVICE</span></div>
@@ -46,6 +46,8 @@ window.addEventListener("unhandledrejection", function(event) {
 <button class="app-icon" data-app="photos"><span class="app-glyph glyph-photos">▧</span><span>相簿</span></button>
 <button class="app-icon" data-app="contacts"><span class="app-glyph glyph-contacts">♙</span><span>聯絡人</span></button>
 <button class="app-icon" data-app="timeline"><span class="app-glyph glyph-timeline">◷</span><span>生活時間線</span></button>
+<button class="app-icon" data-app="social"><span class="app-glyph glyph-social">◎</span><span>朋友圈</span></button>
+<button class="app-icon" data-app="wallet"><span class="app-glyph glyph-wallet">$</span><span>錢包</span></button>
 </div>
 <div class="app-page" data-page="1">
 <button class="app-icon" data-app="work"><span class="app-glyph glyph-work">▦</span><span>工作</span></button>
@@ -54,6 +56,10 @@ window.addEventListener("unhandledrejection", function(event) {
 <button class="app-icon" data-app="collection"><span class="app-glyph glyph-collection">◇</span><span>收藏</span></button>
 <button class="app-icon" data-app="places"><span class="app-glyph glyph-places">⌖</span><span>足跡</span></button>
 <button class="app-icon" data-app="settings"><span class="app-glyph glyph-settings">⚙</span><span>設定</span></button>
+<button class="app-icon" data-app="phone"><span class="app-glyph glyph-phone">☎</span><span>通話</span></button>
+<button class="app-icon" data-app="music"><span class="app-glyph glyph-music">♫</span><span>音樂</span></button>
+<button class="app-icon" data-app="search"><span class="app-glyph glyph-search">⌕</span><span>搜尋</span></button>
+<button class="app-icon" data-app="thread"><span class="app-glyph glyph-thread">⌘</span><span>絲線</span></button>
 </div></div>
 <div class="page-dots"><span class="active"></span><span></span></div>
 <div class="dock"><button class="app-icon" data-app="messages"><span class="app-glyph glyph-message">✉</span><span>訊息</span></button><button class="app-icon" data-app="photos"><span class="app-glyph glyph-photos">▧</span><span>相簿</span></button><button class="app-icon" data-app="timeline"><span class="app-glyph glyph-timeline">◷</span><span>時間線</span></button></div>
