@@ -183,22 +183,34 @@
     renderLucide();
   }
   function setupDateSearch(){
-    const root=$("appWindowContent");if(!root||["collection","music","calendar"].includes(currentApp))return;
+    const root=$("appWindowContent");if(!root)return;
+    if(currentApp==="calendar"){root.querySelector(".date-filter")?.remove();return;}
+    if(["collection","music"].includes(currentApp))return;
     if(!root.querySelector(".date-filter")){const bar=document.createElement("div");bar.className="date-filter";bar.innerHTML='<label for="appDateFilter">DATE SEARCH</label><div><input id="appDateFilter" type="date"><button type="button" id="clearAppDate">清除</button></div><p class="date-filter-empty" hidden>這一天沒有紀錄。</p>';root.prepend(bar);}
   }
   function filterByDate(value){
-    const root=$("appWindowContent");if(!root)return;const q=value?value.split("-"):[];
+    const root=$("appWindowContent");if(!root||currentApp==="calendar")return;const q=value?value.split("-"):[];
     const candidates=q.length?[value,q[1]+"/"+q[2],q[1]+"/"+Number(q[2]),q[1]+"月"+Number(q[2])+"日",q[1]+"-"+q[2]]:[];
     const items=[...root.querySelectorAll("article")].filter(el=>!el.closest(".date-filter"));
     items.forEach(el=>{el.hidden=!!value&&!candidates.some(x=>(el.textContent||"").includes(x));});
     const empty=root.querySelector(".date-filter-empty");if(empty)empty.hidden=!value||items.some(el=>!el.hidden);
   }
+  function calendarDateKey(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
+  function calendarEntries(dateKey){
+    const match=dateKey.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!match)return [];
+    const month=Number(match[2]),day=Number(match[3]);
+    return data.calendar.filter(item=>{const m=(item.date||"").match(/(\d{1,2})\/(\d{1,2})/);return m&&Number(m[1])===month&&Number(m[2])===day;});
+  }
   function renderCalendar(target){
-    const base=new Date(2026,10+calendarOffset,1),year=base.getFullYear(),month=base.getMonth(),first=new Date(year,month,1).getDay(),days=new Date(year,month+1,0).getDate();
+    const today=new Date();if(!selectedCalendarDate){const base=new Date(today.getFullYear(),today.getMonth()+calendarOffset,1);selectedCalendarDate=calendarDateKey(new Date(base.getFullYear(),base.getMonth(),Math.min(today.getDate(),new Date(base.getFullYear(),base.getMonth()+1,0).getDate())));}
+    const selected=new Date(selectedCalendarDate+"T12:00:00"),year=selected.getFullYear(),month=selected.getMonth(),first=new Date(year,month,1).getDay(),days=new Date(year,month+1,0).getDate();
     const monthNames=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
-    const marks={"2026-11-28":"阿澤通話","2026-11-30":"整理生活紀錄","2026-12-1":"專案週會","2026-12-3":"和阿澤吃飯","2026-12-6":"書店"};
-    const cells=Array.from({length:Math.ceil((first+days)/7)*7},(_,i)=>{const d=i-first+1;if(d<1||d>days)return '<span class="empty"></span>';const key=year+"-"+String(month+1).padStart(2,"0")+"-"+d;return '<button type="button" class="calendar-day '+(selectedCalendarDate===key?"selected":"")+'" data-calendar-date="'+key+'">'+d+(marks[key]?'<i></i>':"")+'</button>';}).join("");
-    target.innerHTML='<div class="app-intro"><p class="eyebrow">SCHEDULE / PLANNER</p><h3>行事曆</h3><p>安排還沒發生的事。點日期查看當天行程。</p></div><div class="calendar-month"><div class="calendar-month-head"><button type="button" data-calendar-month="-1" aria-label="上一個月">‹</button><strong>'+monthNames[month]+' <small>'+year+'</small></strong><button type="button" data-calendar-month="1" aria-label="下一個月">›</button></div><div class="calendar-week">'+["日","一","二","三","四","五","六"].map(x=>"<span>"+x+"</span>").join("")+'</div><div class="calendar-days">'+cells+'</div></div><div id="calendarSelected" class="calendar-selected"><span>SELECTED DAY</span><h4>'+(selectedCalendarDate||year+"-"+String(month+1).padStart(2,"0")+"-01")+'</h4><p>選擇日期以查看安排。</p></div><div class="record-list">'+data.calendar.map(card).join("")+'</div>';
+    const marks={};data.calendar.forEach(item=>{const m=(item.date||"").match(/(\d{1,2})\/(\d{1,2})/);if(m){const key=year+"-"+String(Number(m[1])).padStart(2,"0")+"-"+String(Number(m[2])).padStart(2,"0");marks[key]=true;}});
+    const cells=Array.from({length:Math.ceil((first+days)/7)*7},(_,i)=>{const d=i-first+1;if(d<1||d>days)return '<span class="empty"></span>';const key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");return '<button type="button" class="calendar-day '+(selectedCalendarDate===key?"selected":"")+'" data-calendar-date="'+key+'">'+d+(marks[key]?'<i></i>':"")+'</button>';}).join("");
+    const entries=calendarEntries(selectedCalendarDate);
+    const weekday=["週日","週一","週二","週三","週四","週五","週六"][selected.getDay()];
+    const agenda=entries.length?entries.map(item=>'<article class="calendar-agenda-item"><div class="calendar-agenda-meta"><time>'+esc(item.date.split("·")[1]?.trim()||"全天")+'</time><span>'+esc(item.tag||"")+'</span></div><h4>'+esc(item.title)+'</h4><p>'+esc(item.body)+'</p></article>').join(""):'<p class="calendar-agenda-empty">這一天沒有安排。</p>';
+    target.innerHTML='<div class="app-intro"><p class="eyebrow">SCHEDULE / PLANNER</p><h3>行事曆</h3><p>點選日期，查看當天安排。</p></div><div class="calendar-month"><div class="calendar-month-head"><button type="button" data-calendar-month="-1" aria-label="上一個月">‹</button><strong>'+monthNames[month]+' <small>'+year+'</small></strong><button type="button" data-calendar-month="1" aria-label="下一個月">›</button></div><div class="calendar-week">'+["日","一","二","三","四","五","六"].map(x=>"<span>"+x+"</span>").join("")+'</div><div class="calendar-days">'+cells+'</div></div><section class="calendar-agenda"><div class="calendar-agenda-heading"><span>DAILY AGENDA</span><strong>'+String(selected.getMonth()+1).padStart(2,"0")+'/'+String(selected.getDate()).padStart(2,"0")+' · '+weekday+'</strong></div>'+agenda+'</section>';
   }
   function runSystemSearch(q){
     const out=$("systemSearchResults");if(!out)return;const term=(q||"").trim().toLowerCase();
@@ -259,8 +271,8 @@
     $("searchOverlay").addEventListener("click",e=>{const term=e.target.closest("[data-search-term]");if(term){$("systemSearchInput").value=term.dataset.searchTerm;runSystemSearch(term.dataset.searchTerm);return;}const result=e.target.closest("[data-result-app]");if(result){hideSystemSearch();openApp(result.dataset.resultApp);}});
     $("appWindowContent").addEventListener("input",e=>{if(e.target.id==="appDateFilter")filterByDate(e.target.value);});
     $("appWindowContent").addEventListener("click",e=>{
-      const month=e.target.closest("[data-calendar-month]");if(month){calendarOffset+=Number(month.dataset.calendarMonth);selectedCalendarDate=null;renderCalendar($("appWindowContent"));return;}
-      const day=e.target.closest("[data-calendar-date]");if(day){selectedCalendarDate=day.dataset.calendarDate;renderCalendar($("appWindowContent"));const slot=$("calendarSelected");const entries=data.calendar.filter(x=>x.date.includes(selectedCalendarDate.slice(5).replace("-","/"))||x.date.includes(selectedCalendarDate));slot.innerHTML='<span>SELECTED DAY</span><h4>'+esc(selectedCalendarDate)+'</h4><p>'+(entries.length?entries.map(x=>esc(x.title)+" · "+esc(x.body)).join("<br>"):"目前沒有安排。")+'</p>';return;}
+      const month=e.target.closest("[data-calendar-month]");if(month){const current=new Date(selectedCalendarDate+"T12:00:00");const nextMonth=new Date(current.getFullYear(),current.getMonth()+Number(month.dataset.calendarMonth),1);const day=Math.min(current.getDate(),new Date(nextMonth.getFullYear(),nextMonth.getMonth()+1,0).getDate());selectedCalendarDate=calendarDateKey(new Date(nextMonth.getFullYear(),nextMonth.getMonth(),day));renderCalendar($("appWindowContent"));return;}
+      const day=e.target.closest("[data-calendar-date]");if(day){selectedCalendarDate=day.dataset.calendarDate;renderCalendar($("appWindowContent"));return;}
       const like=e.target.closest(".social-actions span");if(like){like.classList.toggle("liked");like.textContent=like.classList.contains("liked")?"♥ 已喜歡":"♡ 喜歡";return;}
       const prev=e.target.closest(".music-prev"),next=e.target.closest(".music-next"),track=e.target.closest("[data-music-index]");
       if(prev||next||track){const count=data.music.length;musicIndex=track?Number(track.dataset.musicIndex):(musicIndex+(next?1:count-1))%count;renderMusic($("appWindowContent"));return;}
