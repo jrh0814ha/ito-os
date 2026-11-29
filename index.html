@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="./styles.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js?v=4"></script>
-<script defer src="https://unpkg.com/lucide@latest"></script><script>
+<script defer src="https://unpkg.com/lucide@1.84.0/dist/umd/lucide.min.js"></script><script>
 window.addEventListener("error", function(event) {
   var box = document.getElementById("authMessage");
   if (box && !box.textContent.includes("初始化診斷")) {
@@ -24,7 +24,7 @@ window.addEventListener("unhandledrejection", function(event) {
   }
 });
 </script>
-<script defer src="./app.js?v=13" onerror="document.getElementById('authMessage').textContent='初始化診斷：app.js 載入失敗，請檢查 GitHub Pages 部署或檔案路徑。';"></script>
+<script defer src="./app.js?v=14" onerror="document.getElementById('authMessage').textContent='初始化診斷：app.js 載入失敗，請檢查 GitHub Pages 部署或檔案路徑。';"></script>
 </head>
 <body><main class="shell">
 <div class="status"><span id="clock">--:-- <small id="today"></small></span><span>● PRIVATE DEVICE</span></div>
