@@ -186,13 +186,14 @@
     const root=$("appWindowContent");if(!root)return;
     if(currentApp==="calendar"){root.querySelector(".date-filter")?.remove();return;}
     if(["collection","music"].includes(currentApp))return;
-    if(!root.querySelector(".date-filter")){const bar=document.createElement("div");bar.className="date-filter";bar.innerHTML='<label for="appDateFilter">DATE SEARCH</label><div><input id="appDateFilter" type="date"><button type="button" id="clearAppDate">清除</button></div><p class="date-filter-empty" hidden>這一天沒有紀錄。</p>';root.prepend(bar);}
+    if(!root.querySelector(".date-filter")){const bar=document.createElement("div");bar.className="date-filter";bar.innerHTML='<div class="date-filter-label"><i data-lucide="calendar-days"></i><span>DATE FILTER</span></div><label class="date-filter-control" for="appDateFilter"><input id="appDateFilter" type="date" aria-label="選擇日期"></label><button type="button" id="clearAppDate" class="date-filter-clear" aria-label="清除日期" hidden><i data-lucide="x"></i></button><span class="date-filter-hint">篩選紀錄</span><p class="date-filter-empty" hidden>這一天沒有紀錄。</p>';root.prepend(bar);renderLucide();}
   }
   function filterByDate(value){
     const root=$("appWindowContent");if(!root||currentApp==="calendar")return;const q=value?value.split("-"):[];
     const candidates=q.length?[value,q[1]+"/"+q[2],q[1]+"/"+Number(q[2]),q[1]+"月"+Number(q[2])+"日",q[1]+"-"+q[2]]:[];
     const items=[...root.querySelectorAll("article")].filter(el=>!el.closest(".date-filter"));
     items.forEach(el=>{el.hidden=!!value&&!candidates.some(x=>(el.textContent||"").includes(x));});
+    const clear=root.querySelector("#clearAppDate");if(clear)clear.hidden=!value;const bar=root.querySelector(".date-filter");if(bar)bar.classList.toggle("has-value",!!value);
     const empty=root.querySelector(".date-filter-empty");if(empty)empty.hidden=!value||items.some(el=>!el.hidden);
   }
   function calendarDateKey(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
