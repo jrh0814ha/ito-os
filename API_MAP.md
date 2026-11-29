@@ -61,3 +61,8 @@ Use `window.itoApi.saveGeneratedImage({ base64, mimeType, fileName, album, capti
 ## App title consistency
 
 The desktop label and `appWindowTitle` use the same display-name map: 工作、行事曆、日記、備忘錄、朋友圈、絲線、錢包、收藏、足跡、音樂、健康、通話、訊息、相簿、時間線.
+
+
+## Sync ledger and deduplication
+
+Table: `ito_sync_logs`. Each extracted source item must have a stable `sourceKey` and a normalized `contentHash` (SHA-256 recommended). Unique constraints on `(owner_id, source_key)` and `(owner_id, content_hash)` prevent repeated imports. Record each item with `window.itoApi.recordSyncItem({ sourceKey, contentHash, itemType, targetTable, targetId, status, summary, metadata })`. If `inserted:false`, do not write the target content again. A duplicate must be skipped, not updated. Use a stable source message identifier when available; otherwise hash normalized content plus its source date/type. Never hash only a generated timestamp.
