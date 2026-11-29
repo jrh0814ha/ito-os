@@ -542,3 +542,6 @@ button{touch-action:manipulation}
 .calendar-week span{padding:5px 0}
 .calendar-days .calendar-day,.calendar-days .empty{height:35px;min-height:35px}
 .calendar-agenda{margin-top:18px}
+
+/* Keep only the original personal-log feature card on the home screen */
+.home-widgets{display:none!important}
