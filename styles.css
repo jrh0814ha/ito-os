@@ -534,3 +534,11 @@ button{touch-action:manipulation}
 .page-dots{padding-bottom:13px}
 .dock{margin-top:22px;margin-bottom:5px}
 @media(max-height:780px){.home-widgets{gap:7px;margin-bottom:14px}.home-widget{height:82px;padding:9px 10px}.note-widget{height:62px}.widget-date{font-size:27px}.app-pages{margin-bottom:12px}.page-dots{padding-bottom:10px}.dock{margin-top:17px}}
+
+/* Calendar: compact month grid, no stretched empty rows */
+.calendar-month{height:auto;flex:none;padding:13px 13px 15px}
+.calendar-week,.calendar-days{grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:35px;align-content:start;gap:3px}
+.calendar-week{grid-auto-rows:28px}
+.calendar-week span{padding:5px 0}
+.calendar-days .calendar-day,.calendar-days .empty{height:35px;min-height:35px}
+.calendar-agenda{margin-top:18px}
