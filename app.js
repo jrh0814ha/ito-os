@@ -224,7 +224,7 @@
     if(key==="messages")return '<article class="chat-preview"><div class="chat-avatar">'+esc((r.title||"?").slice(0,1))+'</div><div class="chat-preview-main"><div><strong>'+esc(r.title)+'</strong><time>'+esc(r.date)+'</time></div><p>'+esc(r.body)+'</p></div></article>';
     if(key==="contacts")return '<article class="contact-row"><div class="contact-avatar">'+esc((r.title||"?").slice(0,1))+'</div><div><strong>'+esc(r.title)+'</strong><p>'+esc(r.body)+'</p></div></article>';
     if(key==="social")return '<article class="social-post"><div class="social-author"><strong>'+esc(r.title)+'</strong><small>'+esc(r.date)+'</small></div><p>'+esc(r.body)+'</p></article>';
-    if(key==="work")return '<article class="project-card"><div><span>PROJECT</span><small>'+esc(r.status||"")+'</small></div><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p><div class="project-progress"><i style="width:'+Math.max(0,Math.min(100,Number(r.progress)||0))+'%"></i></div></article>';
+    if(key==="work")return '<button type="button" class="project-card project-open" data-work-project="'+esc(r.id)+'"><div><span>PROJECT</span><small>'+esc(r.status||"")+'</small></div><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p><div class="project-progress"><i style="width:'+Math.max(0,Math.min(100,Number(r.progress)||0))+'%"></i></div><span class="project-open-hint">OPEN PROJECT ↗</span></button>';
     if(key==="wallet"){const amount=Number(r.amount||0);const sign=r.transaction_type==="expense"?"−":r.transaction_type==="income"?"+":"";return '<article><div class="ledger-icon">'+(r.transaction_type==="income"?"＋":r.transaction_type==="expense"?"－":"↔")+'</div><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.date)+' · '+esc(r.category||"")+'</small></div><b>'+sign+esc(r.currency||"TWD")+' '+amount.toLocaleString("zh-TW")+'</b></article>';}
     if(key==="phone")return '<article><div class="call-symbol">'+(r.direction==="missed"?"!":r.direction==="incoming"?"↙":"↗")+'</div><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.date)+' · '+esc(r.direction==="missed"?"未接":r.direction==="incoming"?"來電":"撥出")+'</small></div><span>'+Math.floor((r.duration_seconds||0)/60)+' 分</span></article>';
     if(key==="notes")return '<article><span>'+esc(r.date)+'</span><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p></article>';
@@ -237,6 +237,8 @@
     const spec=map[key];if(!spec)return;
     try{
       let query=supabase.from(spec[0]).select(spec[1]).order(spec[2],{ascending:false,nullsFirst:false}).limit(50);
+      if(key==="calendar")query=query.in("event_type",["appointment","reminder","schedule"]);
+      if(key==="timeline")query=query.not("event_type","in",'("project_update","project_maintenance","design_decision","system_constraint","appointment","reminder","schedule")');
       if(key==="music")query=query.order("track_order",{ascending:true});
       if(key==="thread")query=query.order("created_at",{ascending:false});
       const {data:rows,error}=await query;
@@ -264,6 +266,13 @@
         const date= r.sent_at||r.entry_date||r.occurred_at||r.started_at||r.measured_at||r.visited_at||r.posted_at||r.created_at||r.updated_at||"";
         return {id:r.id,date:dateText(date),rawDate:date,title,body,tag:r.canon_status||r.status||r.category||r.event_type||r.source||"" ,...r};
       });
+      if(key==="health"){
+        const labels={sleep_duration:"睡眠",mood:"心情",energy_level:"精神",steps:"步數",water_intake:"飲水"};
+        const value=r=>r.value_numeric!=null?Number(r.value_numeric).toLocaleString("zh-TW")+(r.unit==="hours"?" 小時":r.unit==="ml"?" ml":r.unit==="/10"?" /10":r.unit==="steps"?" 步":""):r.value_text||"—";
+        target.querySelector("#healthMetrics").innerHTML=remote.slice(0,5).map(r=>'<article class="health-metric"><span>'+esc(labels[r.title]||r.title)+'</span><strong>'+esc(value(r))+'</strong><small>'+esc(r.note||"")+'</small></article>').join("");
+        target.querySelector("#healthLog").innerHTML='<h4 class="section-kicker">RECENT CHECK-INS</h4>'+remote.map(r=>'<article class="health-log-row"><time>'+esc(r.date)+'</time><div><strong>'+esc(labels[r.title]||r.title)+'</strong><p>'+esc(value(r))+' · '+esc(r.note||"")+'</p></div></article>').join("");
+        target.querySelector(".empty-state")?.remove();return;
+      }
       if(key==="calendar"){data.calendar=remote.map(r=>{const d=new Date(r.rawDate);return {...r,date:String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")+" · "+d.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false})};});renderCalendar(target);return;}
       if(key==="work"){
         data.work=remote;
@@ -274,12 +283,21 @@
         }
       }
       if(key==="music"){data.music=remote;musicIndex=0;renderMusic(target);return;}
-      if(key==="timeline"){const html=remote.map(r=>{const d=r.rawDate?new Date(r.rawDate):null;const stamp=d&&!Number.isNaN(d.getTime())?d.toLocaleDateString("zh-TW",{month:"2-digit",day:"2-digit"}):esc(r.date||"");return '<article class="timeline-event"><time class="timeline-date">'+stamp+'</time><span class="timeline-pin"></span><div class="timeline-copy"><span>'+esc(canon[r.canon_status]||r.tag||"EVENT")+'</span><h4>'+esc(r.title)+'</h4><p>'+esc(r.body||"")+(r.location_label?" · "+esc(r.location_label):"")+'</p></div></article>';}).join("");target.insertAdjacentHTML("beforeend",'<div class="timeline-track">'+html+'</div>');target.querySelector(".empty-state")?.remove();return;}if(key==="thread"){target.insertAdjacentHTML("beforeend",'<div class="record-list">'+remote.map(card).join("")+'</div>');target.querySelector(".empty-state")?.remove();return;}
+      if(key==="timeline"){const html=remote.map(r=>{const d=r.rawDate?new Date(r.rawDate):null;const stamp=d&&!Number.isNaN(d.getTime())?d.toLocaleDateString("zh-TW",{month:"2-digit",day:"2-digit"}):esc(r.date||"");return '<article class="timeline-event"><time class="timeline-date">'+stamp+'</time><span class="timeline-pin"></span><div class="timeline-copy"><span>'+esc(canon[r.canon_status]||r.tag||"EVENT")+'</span><h4>'+esc(r.title)+'</h4><p>'+esc(r.body||"")+(r.location_label?" · "+esc(r.location_label):"")+'</p></div></article>';}).join("");target.insertAdjacentHTML("beforeend",'<div class="timeline-track">'+html+'</div>');target.querySelector(".empty-state")?.remove();return;}if(key==="thread"){target.querySelector(".empty-state")?.remove();return;}}
       const list=target.querySelector(".record-list,.chat-list,.contact-list,.social-feed,.project-board,.wallet-ledger,.call-list,.collection-shelf,.note-paper");
       const markup=remote.map(r=>renderRemoteItem(key,r)).join("");
       if(list){list.insertAdjacentHTML("beforeend",markup);target.querySelector(".empty-state")?.remove();}
       else{target.insertAdjacentHTML("beforeend",'<div class="record-list">'+markup+'</div>');target.querySelector(".empty-state")?.remove();}
     }catch(e){console.warn("remote records",e);showEmptyState(target,"資料讀取失敗，請稍後重試。");}
+  }
+  async function openProjectDetail(projectId){
+    const box=$("projectDetail");if(!box||!supabase)return;
+    const project=data.work.find(x=>x.id===projectId);if(!project)return;
+    box.classList.remove("hidden");box.innerHTML='<button type="button" class="project-back" id="projectBack">← 所有專案</button><p class="eyebrow">PROJECT DETAIL</p><h3>'+esc(project.title)+'</h3><p>'+esc(project.body||"")+'</p><h4 class="section-kicker">ACTIVITY / DECISIONS</h4><div class="project-activity">載入專案明細…</div>';
+    $("projectBack").addEventListener("click",()=>box.classList.add("hidden"));
+    const {data:events,error}=await supabase.from("ito_events").select("*").order("occurred_at",{ascending:false}).limit(50);
+    const items=(events||[]).filter(e=>e.metadata?.scope==="ITO OS project decisions"||["project_update","project_maintenance","design_decision","system_constraint"].includes(e.event_type));
+    box.querySelector(".project-activity").innerHTML=error?"無法讀取專案明細。":items.length?items.map(e=>'<article class="project-activity-item"><small>'+esc(e.occurred_at?new Date(e.occurred_at).toLocaleString("zh-TW"):"")+' · '+esc(e.event_type)+'</small><strong>'+esc(e.title)+'</strong><p>'+esc(e.body||"")+'</p></article>').join(""):"目前沒有專案明細。";
   }
   async function loadPhotos(target){
     if(!supabase||!currentSession){showEmptyState(target,"尚未連接資料庫。");return;}try{const {data:rows,error}=await supabase.from("ito_media").select("id,caption,taken_at,album,data_base64,mime_type,file_name").order("taken_at",{ascending:false}).limit(30);if(error||!rows?.length)return;
@@ -333,7 +351,7 @@
       if(prev||next||track){const count=data.music.length;musicIndex=track?Number(track.dataset.musicIndex):(musicIndex+(next?1:count-1))%count;renderMusic($("appWindowContent"));return;}
       const play=e.target.closest(".play-button");if(play){const paused=play.dataset.paused==="true";play.dataset.paused=String(!paused);play.innerHTML=paused?'<i data-lucide="pause"></i>':'<i data-lucide="play"></i>';renderLucide();return;}
       if(e.target.closest("#clearAppDate")){const f=$("appDateFilter");if(f)f.value="";filterByDate("");return;}
-      const threadNode=e.target.closest("[data-thread-node]");
+      const project=e.target.closest("[data-work-project]");if(project){openProjectDetail(project.dataset.workProject);return;}\n      const threadNode=e.target.closest("[data-thread-node]");
       if(threadNode){
         document.querySelectorAll("[data-thread-node]").forEach(n=>n.classList.toggle("selected",n===threadNode));loadThreadNode(threadNode.dataset.threadNode);return;
       }
