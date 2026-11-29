@@ -1,0 +1,1 @@
+alter table public.ito_media alter column storage_path drop not null;
