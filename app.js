@@ -4,6 +4,10 @@
   const configured = config && config.SUPABASE_URL && config.SUPABASE_PUBLISHABLE_KEY &&
     !config.SUPABASE_URL.includes("YOUR_PROJECT") && !config.SUPABASE_PUBLISHABLE_KEY.includes("your_key");
   let supabase, currentSession = null, busy = false, homePage = 0, touchX = 0, touchY = 0, calendarOffset = 0, selectedCalendarDate = null;
+  const VIEW_KEY_PREFIX = "ito-os:view:";
+  function viewKey(){return VIEW_KEY_PREFIX+(currentSession?.user?.id||"guest");}
+  function saveView(app=null){try{localStorage.setItem(viewKey(),JSON.stringify({page:homePage,app,updatedAt:Date.now()}));}catch(e){console.warn("view state storage",e);}}
+  function readView(){try{return JSON.parse(localStorage.getItem(viewKey())||"{}");}catch{return {};}}
   const names = {calendar:"行事曆",messages:"訊息",journal:"日記",photos:"相簿",contacts:"通訊錄",timeline:"生活時間線",work:"工作台",notes:"備忘錄",health:"狀態",collection:"收藏",places:"足跡",settings:"設定",social:"朋友圈",wallet:"錢包",phone:"通話紀錄",music:"音樂",search:"全機搜尋",thread:"絲線"};
   const canon = {established_canon:"既定設定",confirmed_in_chat:"共同經歷",fictional_extension:"生活補完",draft:"草稿"};
   const data = {
@@ -115,13 +119,13 @@
     }catch(err){showView("auth");notice("登入流程發生錯誤："+(err?.message||"請稍後重試。"));}
     finally{busy=false;$("authSubmit").disabled=false;}
   }
-  async function enterApp(session){currentSession=session;if(!session){showView("auth");$("userEmail").textContent="";return;}showView("app");$("userEmail").textContent=session.user.email||"";showHome();}
-  function showHome(){$("appWindow").classList.add("hidden");$("homeScreen").classList.remove("hidden");}
-  function setPage(n){homePage=Math.max(0,Math.min(1,n));$("appPages").dataset.active=String(homePage);document.querySelectorAll(".page-dots span").forEach((x,i)=>x.classList.toggle("active",i===homePage));}
+  async function enterApp(session){currentSession=session;if(!session){showView("auth");$("userEmail").textContent="";return;}showView("app");$("userEmail").textContent=session.user.email||"";const saved=readView();setPage(Number.isInteger(saved.page)?saved.page:0);if(saved.app){openApp(saved.app);}else{showHome();}}
+  function showHome(){$("appWindow").classList.add("hidden");$("homeScreen").classList.remove("hidden");saveView(null);}
+  function setPage(n){homePage=Math.max(0,Math.min(1,n));$("appPages").dataset.active=String(homePage);document.querySelectorAll(".page-dots span").forEach((x,i)=>x.classList.toggle("active",i===homePage));saveView(readView().app||null);}
   function card(item){return '<article class="app-data-row"><div class="record-meta"><span>'+esc(item.date||"")+'</span><span class="record-tag">'+esc(item.tag||"")+'</span></div><strong>'+esc(item.title)+'</strong><p>'+esc(item.body||"").replace(/\n/g,"<br>")+'</p></article>';}
   function panel(title,sub,items){return '<div class="app-intro"><p class="eyebrow">PERSONAL ARCHIVE</p><h3>'+esc(title)+'</h3><p>'+esc(sub)+'</p></div><div class="record-list">'+items.map(card).join("")+'</div>';}
   function openApp(key){
-    $("homeScreen").classList.add("hidden");$("appWindow").classList.remove("hidden");$("appWindowTitle").textContent=names[key]||"APP";const target=$("appWindowContent");
+    saveView(key);$("homeScreen").classList.add("hidden");$("appWindow").classList.remove("hidden");$("appWindowTitle").textContent=names[key]||"APP";const target=$("appWindowContent");
     const rows=data[key]||[];
     const intro=(eyebrow,title,desc)=>'<div class="app-intro"><p class="eyebrow">'+eyebrow+'</p><h3>'+title+'</h3><p>'+desc+'</p></div>';
     const list=items=>'<div class="record-list">'+items.map(card).join("")+'</div>';
