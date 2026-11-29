@@ -9,7 +9,7 @@
   function viewKey(){return VIEW_KEY_PREFIX+(currentSession?.user?.id||"guest");}
   function saveView(app=null){try{localStorage.setItem(viewKey(),JSON.stringify({page:homePage,app,updatedAt:Date.now()}));}catch(e){console.warn("view state storage",e);}}
   function readView(){try{return JSON.parse(localStorage.getItem(viewKey())||"{}");}catch{return {};}}
-  const names = {calendar:"行事曆",messages:"訊息",journal:"日記",photos:"相簿",contacts:"通訊錄",timeline:"生活時間線",work:"工作台",notes:"備忘錄",health:"狀態",collection:"收藏",places:"足跡",settings:"設定",social:"朋友圈",wallet:"錢包",phone:"通話紀錄",music:"音樂",search:"全機搜尋",thread:"絲線"};
+  const names = {calendar:"行事曆",messages:"訊息",journal:"日記",photos:"相簿",contacts:"通訊錄",timeline:"時間線",work:"工作",notes:"備忘錄",health:"健康",collection:"收藏",places:"足跡",settings:"設定",social:"朋友圈",wallet:"錢包",phone:"通話",music:"音樂",search:"全機搜尋",thread:"絲線"};
   const canon = {established_canon:"既定設定",confirmed_in_chat:"共同經歷",fictional_extension:"生活補完",draft:"草稿"};
   const data = {messages:[],contacts:[],social:[],journal:[],calendar:[],work:[],notes:[],health:[],collection:[],places:[],wallet:[],phone:[],music:[],thread:[]};
   const timeline = [];
@@ -44,6 +44,26 @@
         if(!currentSession?.user?.id)throw new Error("Sign in required");
         const {error}=await supabase.from(table).delete().eq("id",id).eq("owner_id",currentSession.user.id);
         if(error)throw error;return true;
+      },
+      async saveGeneratedImage({base64,mimeType="image/png",fileName,album="ITO / Generated",caption="",takenAt=new Date().toISOString()}={}){
+        if(!currentSession?.user?.id)throw new Error("Sign in required");
+        if(typeof base64!=="string"||!base64.trim())throw new Error("Image base64 is required");
+        let clean=base64.trim(),type=mimeType;
+        if(clean.startsWith("data:")){
+          const comma=clean.indexOf(",");
+          if(comma<0)throw new Error("Invalid image data URL");
+          const header=clean.slice(5,comma);
+          if(!header.endsWith(";base64"))throw new Error("Image data URL must be Base64 encoded");
+          type=header.slice(0,header.indexOf(";"));
+          clean=clean.slice(comma+1);
+        }
+        clean=clean.replace(/\s/g,"");
+        if(!type.startsWith("image/")||!new RegExp("^[A-Za-z0-9+/]*={0,2}$").test(clean))throw new Error("Invalid image data");
+        if(clean.length>8000000)throw new Error("Image is too large for Base64 storage; use object storage");
+        const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+        const row={owner_id:currentSession.user.id,data_base64:clean,mime_type:type,file_name:fileName||("ito-generated-"+stamp+".png"),album,caption,taken_at:takenAt,storage_backend:"base64",is_private:true,canon_status:"fictional_extension",source:"image_gen",metadata:{generated:true,archive_origin:"ChatGPT image generation"}};
+        const {data,error}=await supabase.from("ito_media").insert(row).select().single();
+        if(error)throw error;return data;
       }
     });
   }
