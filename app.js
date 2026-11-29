@@ -71,9 +71,18 @@
     if(!configured){showView("auth");$("authView").innerHTML='<div class="brand-mark">◎</div><p class="eyebrow">CONFIGURATION REQUIRED</p><h1>尚未設定資料庫連線</h1><p class="intro">請複製 config.example.js 為 config.js，填入 Supabase Project URL 與 Publishable Key。</p>';return;}
     if(!window.supabase?.createClient){showView("auth");message("authMessage","Supabase SDK 載入失敗，請檢查網路連線。");return;}
     supabase=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_PUBLISHABLE_KEY);
-    const {data,error}=await supabase.auth.getSession(); if(error)message("authMessage",error.message);
-    await enterApp(data.session);
+    // Show a usable screen immediately; session restoration must never leave a blank page.
+    showView("auth");
+    message("authMessage","正在確認登入狀態…");
     supabase.auth.onAuthStateChange((_event,session)=>{ enterApp(session); });
+    try {
+      const {data,error}=await supabase.auth.getSession();
+      if(error) message("authMessage","登入狀態讀取失敗："+error.message);
+      await enterApp(data?.session || null);
+    } catch(error) {
+      showView("auth");
+      message("authMessage","連線初始化失敗："+(error?.message || "請重新整理頁面"));
+    }
   }
   document.addEventListener("DOMContentLoaded",init);
 })();
