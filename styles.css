@@ -63,3 +63,126 @@
 .vinyl{position:absolute;width:148px;height:148px;border-radius:50%;right:20px;top:23px;background:repeating-radial-gradient(circle,#171b24 0 3px,#313747 4px 5px);box-shadow:0 6px 25px #0008}
 .vinyl:after{content:"";position:absolute;width:37px;height:37px;border-radius:50%;background:#9b858e;left:55px;top:55px;border:5px solid #252a35}
 @media(max-height:780px){.phone{height:calc(100dvh - 75px);min-height:650px}.home-greeting{padding-top:15px;padding-bottom:12px}.app-pages{min-height:390px}.app-glyph{width:46px;height:46px;border-radius:15px}.app-icon{gap:5px;font-size:10px}}
+
+/* ITO OS 0.5 — editorial graphite / antique silver */
+:root{
+  color-scheme:dark;
+  --bg:#111013;--surface:#1b191d;--surface-raised:#242126;--line:#39343a;
+  --text:#eee8e3;--muted:#a69da0;--faint:#766f75;--accent:#c6aa9a;--accent-soft:#816b67;
+  font-family:Manrope,"Noto Sans TC",sans-serif;color:var(--text);background:var(--bg)
+}
+html{background:var(--bg)}
+body{
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(114,84,80,.30),transparent 44%),
+    radial-gradient(ellipse at 100% 75%,rgba(74,64,76,.15),transparent 35%),
+    #111013
+}
+.shell{max-width:460px;padding:18px 14px 26px}
+.status{padding:2px 8px 13px;color:#c8bdba;letter-spacing:.06em}
+.status>span:last-child{font-size:9px;letter-spacing:.16em;color:#968a8d}
+.phone{
+  min-height:740px;height:min(860px,calc(100dvh - 92px));max-height:920px;
+  border:1px solid #484045;border-radius:34px;
+  background:linear-gradient(155deg,#242126 0%,#1c1a1e 48%,#171519 100%);
+  box-shadow:0 34px 100px #0009, inset 0 1px #ffffff0c;
+  padding:15px 19px 18px
+}
+.phone-topbar{height:28px;color:#b7aaac;font-size:10px;letter-spacing:.04em}
+.phone-topbar .icon-button{border:1px solid #55494c;background:#302a2e;color:#ded2ce;border-radius:50%;width:30px;height:30px;font-size:13px}
+.home-greeting{padding:22px 7px 15px}
+.home-greeting .eyebrow{font-size:9px;letter-spacing:.19em;color:#aa9290}
+.home-greeting h1{font-size:48px;font-weight:400;letter-spacing:-.075em;color:#f1e8e1;margin:7px 0 0}
+.home-greeting p:last-child{color:#a89b9e;font-size:11px;letter-spacing:.03em}
+.home-feature{
+  position:relative;overflow:hidden;flex:none;margin:0 1px 18px;padding:15px 16px 13px;
+  min-height:173px;border-radius:19px;border:1px solid #5a4949;
+  background:linear-gradient(112deg,#493a3c 0%,#332c32 53%,#28262e 100%);
+  box-shadow:inset 0 1px #ffffff12,0 12px 26px #0002
+}
+.feature-top{display:flex;justify-content:space-between;color:#c8b6b0;font:9px "DM Mono",monospace;letter-spacing:.14em}
+.feature-body{height:108px;display:flex;align-items:center;justify-content:space-between;position:relative}
+.feature-copy{position:relative;z-index:2}
+.feature-copy>p{font:9px "DM Mono",monospace;color:#d2b8aa;letter-spacing:.2em;margin:0 0 8px}
+.feature-copy h2{font-family:"Noto Sans TC",sans-serif;font-size:23px;line-height:1.4;font-weight:500;letter-spacing:.06em;color:#f1e7df;margin:0}
+.feature-copy>span{display:block;font-size:9px;color:#b8a6a2;margin-top:8px;letter-spacing:.04em}
+.feature-art{position:absolute;right:1px;top:1px;width:144px;height:111px;opacity:.92}
+.art-orbit{position:absolute;display:block;border:1px solid #c7a99b;border-radius:50%;transform:rotate(-28deg)}
+.orbit-a{width:112px;height:72px;right:7px;top:15px}
+.orbit-b{width:85px;height:112px;right:21px;top:-5px;transform:rotate(35deg);border-color:#9d8c91}
+.art-core{position:absolute;width:42px;height:42px;border-radius:50%;right:42px;top:30px;background:radial-gradient(circle at 35% 30%,#e1c6b3,#977c7d 55%,#51474e);box-shadow:0 0 28px #d6b7a244}
+.feature-link{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;border-top:1px solid #ffffff20;background:none;color:#eadbd3;padding:10px 0 0;font-size:10px;letter-spacing:.06em;text-align:left;cursor:pointer}
+.feature-link span{font-size:15px;color:#d6b9a9}
+.app-pages{min-height:0;flex:1;overflow:hidden}
+.app-page{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:24px repeat(3,minmax(66px,1fr));
+  gap:7px 4px;padding:0 1px
+}
+.app-page-heading{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+  padding:0 5px 5px;border-bottom:1px solid #ffffff12;color:#c9b7b1;
+  font:9px "DM Mono",monospace;letter-spacing:.15em
+}
+.app-page-heading small{font:10px "Noto Sans TC",sans-serif;letter-spacing:.04em;color:#95888b}
+.app-icon{gap:6px;color:#d8ceca;font-size:10px;font-weight:500;letter-spacing:.02em}
+.app-icon:focus-visible{outline:1px solid #c8a99b;outline-offset:3px;border-radius:13px}
+.app-glyph{
+  display:grid;place-items:center;width:45px;height:45px;border-radius:15px;
+  border:1px solid #ffffff12;background:linear-gradient(145deg,#393238,#28252b);
+  color:#d2b6a7;box-shadow:0 7px 18px #0002,inset 0 1px #ffffff0b;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease
+}
+.app-icon:hover .app-glyph{transform:translateY(-2px);border-color:#a88b8070;background:linear-gradient(145deg,#4a3a3c,#302a30)}
+.app-glyph svg{width:20px;height:20px;stroke-width:1.55}
+.glyph-calendar,.glyph-message,.glyph-journal,.glyph-photos,.glyph-contacts,.glyph-timeline,.glyph-social,.glyph-wallet,.glyph-work,.glyph-notes,.glyph-health,.glyph-collection,.glyph-places,.glyph-settings,.glyph-phone,.glyph-music,.glyph-search,.glyph-thread{background:linear-gradient(145deg,#393238,#28252b);color:#d2b6a7}
+.page-dots{padding:7px 0 9px}
+.page-dots span{width:5px;height:5px;background:#62575b}
+.page-dots span.active{width:17px;border-radius:8px;background:#c6aa9a}
+.dock{padding:7px 18px;background:#0f0e11a8;border:1px solid #ffffff18;border-radius:19px;margin:0 2px 1px;backdrop-filter:blur(18px)}
+.dock .app-glyph{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#4a3c40,#302b32)}
+.dock .app-glyph svg{width:18px;height:18px}
+.dock .app-icon{font-size:9px;color:#cfc2bf}
+.app-window-header{padding:16px 2px;border-color:#ffffff14}
+.app-window-header h2{font-weight:500;letter-spacing:.02em}
+.app-window-header .eyebrow{color:#a88e87;font-size:8px;letter-spacing:.18em}
+.back-button{border:1px solid #51464a;background:#2c272c;color:#e4d9d4;border-radius:12px;padding:9px 12px;font-size:11px}
+.app-intro{border-color:#ffffff14}
+.app-intro .eyebrow{color:#a88e87}
+.app-intro h3{font-size:22px;font-weight:500;letter-spacing:.04em}
+.record-meta{color:#a89a9d}
+.record-tag{border-color:#51464b;background:#292429;color:#cbb7ae}
+.app-data-row{border-color:#ffffff12}
+.app-data-row strong{font-weight:500;color:#efe7e2}
+.app-data-row p{color:#b9adae;line-height:1.9}
+.album-tile{border-color:#ffffff20;box-shadow:inset 0 1px #ffffff12}
+.search-input{background:#18161a;border:1px solid #51464b;color:#eee8e3}
+.settings-card{background:linear-gradient(145deg,#332b30,#201e23);border-color:#514349}
+.music-cover{background:linear-gradient(145deg,#514147,#302c36 60%,#1a1920)}
+.vinyl{box-shadow:0 8px 28px #0008}
+.auth-card{
+  border:1px solid #494045;border-radius:27px;
+  background:linear-gradient(155deg,#252126,#19171b 72%);
+  box-shadow:0 30px 90px #0009,inset 0 1px #ffffff0c
+}
+.auth-card .brand-mark{background:linear-gradient(145deg,#5d4849,#332d35);color:#e1c9bc;border:1px solid #9b7e753d}
+.auth-card .eyebrow{color:#b99a8d;letter-spacing:.18em}
+.auth-card h1{font-weight:500;letter-spacing:.04em}
+.auth-card .intro{color:#b9adae}
+.auth-tabs{background:#151317;border:1px solid #ffffff0b}
+.auth-tabs .selected{background:#493b3d;color:#f0e5df}
+.auth-card input{background:#171519;border-color:#494047;color:#f0e9e4}
+.auth-card input:focus{border-color:#b99a8d;box-shadow:0 0 0 3px #b99a8d18}
+.primary{background:linear-gradient(130deg,#98796f,#6d5557);border:1px solid #b89a8b;color:#fff5ee;font-weight:600}
+.notice{background:#31292e;border-color:#59474a;color:#e2d1c9}
+footer{color:#81777b;letter-spacing:.13em}
+@media(max-height:780px){
+  .phone{height:calc(100dvh - 82px);min-height:650px}
+  .home-greeting{padding-top:12px;padding-bottom:10px}
+  .home-greeting h1{font-size:42px}
+  .home-feature{min-height:153px;margin-bottom:12px}
+  .feature-body{height:91px}
+  .app-page{grid-template-rows:20px repeat(3,minmax(57px,1fr))}
+  .app-glyph{width:40px;height:40px;border-radius:13px}
+}
+@media(min-width:520px){.shell{max-width:470px}}
