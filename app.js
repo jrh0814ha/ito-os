@@ -11,7 +11,7 @@
     const now=new Date(), time=now.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false});
     const date=now.toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"});
     $("clock").innerHTML=time+" <small>"+date+"</small>"; $("heroTime").textContent=time;
-    $("today").textContent=date; $("heroDate").textContent=date.toUpperCase(); $("heroDay").textContent=date;
+    $("heroDate").textContent=date.toUpperCase(); $("heroDay").textContent=date;
   }
   function showView(view) { $("authView").classList.toggle("hidden",view!=="auth"); $("appView").classList.toggle("hidden",view!=="app"); }
   function setAuthMode(mode) {
