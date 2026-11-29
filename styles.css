@@ -343,3 +343,10 @@ body:has(#appView:not(.hidden))>.shell>.status{display:none}
 .line-two{width:85px;left:55%;top:42%;transform:rotate(-22deg)}
 .line-three{width:65px;left:50%;top:62%;transform:rotate(90deg)}
 @media(max-height:780px){.music-art{height:145px}.thread-visual{height:160px}.place-map{height:150px}}
+
+/* 0.7.1 launcher organization */
+.app-page{grid-template-rows:22px repeat(3,minmax(0,1fr));align-content:start}
+.dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:8px 7px}
+.dock .app-icon{min-width:0;width:100%;gap:4px}
+.dock .app-glyph{width:39px;height:39px}
+@media(max-height:780px){.dock{padding:6px 5px}.dock .app-glyph{width:35px;height:35px}}
