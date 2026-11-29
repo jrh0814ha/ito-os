@@ -3,7 +3,7 @@
   const config = window.ITO_CONFIG;
   const configured = config && config.SUPABASE_URL && config.SUPABASE_PUBLISHABLE_KEY &&
     !config.SUPABASE_URL.includes("YOUR_PROJECT") && !config.SUPABASE_PUBLISHABLE_KEY.includes("your_key");
-  let supabase, currentSession = null, busy = false, homePage = 0, touchX = 0, touchY = 0;
+  let supabase, currentSession = null, busy = false, homePage = 0, touchX = 0, touchY = 0, calendarOffset = 0, selectedCalendarDate = null;
   const names = {calendar:"行事曆",messages:"訊息",journal:"日記",photos:"相簿",contacts:"通訊錄",timeline:"生活時間線",work:"工作台",notes:"備忘錄",health:"狀態",collection:"收藏",places:"足跡",settings:"設定",social:"朋友圈",wallet:"錢包",phone:"通話紀錄",music:"音樂",search:"全機搜尋",thread:"絲線"};
   const canon = {established_canon:"既定設定",confirmed_in_chat:"共同經歷",fictional_extension:"生活補完",draft:"草稿"};
   const data = {
@@ -142,9 +142,7 @@
     if(key==="social"){
       target.innerHTML=intro("CIRCLE / RECENT POSTS","朋友圈","朋友的近況，以及不一定公開的生活片段。")+'<div class="social-feed">'+rows.map((r,i)=>'<article class="social-post"><div class="social-author"><div class="social-avatar">'+(i===0?"A":i===1?"知":"I")+'</div><div><strong>'+esc(r.title.split("｜")[0])+'</strong><small>'+esc(r.date)+' · '+esc(r.tag)+'</small></div><span>•••</span></div><p>'+esc(r.body)+'</p><div class="social-actions"><span>♡ 喜歡</span><span>◯ 留言</span><span>↗ 分享</span></div></article>').join("")+'</div>';loadRemote(key,target);return;
     }
-    if(key==="calendar"){
-      target.innerHTML=intro("SCHEDULE / DEC 2026","行事曆","安排還沒發生的事。")+'<div class="calendar-month"><div class="calendar-month-head"><strong>DECEMBER</strong><span>2026　　‹　›</span></div><div class="calendar-week">'+["日","一","二","三","四","五","六"].map(x=>"<span>"+x+"</span>").join("")+'</div><div class="calendar-days">'+Array.from({length:35},(_,i)=>{const d=i-1;return '<span class="'+(d===1?"today":"")+'">'+(d<1?"":d>31?"":d)+'</span>';}).join("")+'</div></div><h4 class="section-kicker">UPCOMING</h4>'+list(rows);return;
-    }
+    if(key==="calendar"){renderCalendar(target);return;}
     if(key==="work"){
       target.innerHTML=intro("STUDIO / PROJECTS","工作台","專案進度、正在處理的問題與工作筆記。")+'<div class="work-summary"><div><strong>03</strong><small>進行中</small></div><div><strong>08</strong><small>本月完成</small></div><div><strong>02</strong><small>待確認</small></div></div><h4 class="section-kicker">CURRENT PROJECTS</h4><div class="project-board">'+rows.map((r,i)=>'<article class="project-card"><div><span>0'+(i+1)+' / PROJECT</span><small>'+esc(r.tag)+'</small></div><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p><div class="project-progress"><i style="width:'+(i===0?"72":i===1?"48":"86")+'%"></i></div></article>').join("")+'</div>';loadRemote(key,target);return;
     }
@@ -175,6 +173,25 @@
     if(key==="search"){target.innerHTML=intro("LOCAL INDEX","全機搜尋","搜尋訊息、日記、工作、地點與私人收藏。")+'<input id="deviceSearch" class="search-input" placeholder="輸入關鍵字，例如：白色、阿澤、工作"><div id="searchResults" class="record-list"><p class="subtle">輸入關鍵字開始搜尋。</p></div>';const input=$("deviceSearch");input.addEventListener("input",()=>renderSearch(input.value));return;}
     target.innerHTML=intro("PERSONAL ARCHIVE",names[key]||"私人紀錄","ITO 的私人生活資料。")+list(rows);loadRemote(key,target);
   }
+  function renderCalendar(target){
+    const base=new Date(2026,10+calendarOffset,1),year=base.getFullYear(),month=base.getMonth(),first=new Date(year,month,1).getDay(),days=new Date(year,month+1,0).getDate();
+    const monthNames=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+    const marks={"2026-11-28":"阿澤通話","2026-11-30":"整理生活紀錄","2026-12-1":"專案週會","2026-12-3":"和阿澤吃飯","2026-12-6":"書店"};
+    const cells=Array.from({length:Math.ceil((first+days)/7)*7},(_,i)=>{const d=i-first+1;if(d<1||d>days)return '<span class="empty"></span>';const key=year+"-"+String(month+1).padStart(2,"0")+"-"+d;return '<button type="button" class="calendar-day '+(selectedCalendarDate===key?"selected":"")+'" data-calendar-date="'+key+'">'+d+(marks[key]?'<i></i>':"")+'</button>';}).join("");
+    target.innerHTML='<div class="app-intro"><p class="eyebrow">SCHEDULE / PLANNER</p><h3>行事曆</h3><p>安排還沒發生的事。點日期查看當天行程。</p></div><div class="calendar-month"><div class="calendar-month-head"><button type="button" data-calendar-month="-1" aria-label="上一個月">‹</button><strong>'+monthNames[month]+' <small>'+year+'</small></strong><button type="button" data-calendar-month="1" aria-label="下一個月">›</button></div><div class="calendar-week">'+["日","一","二","三","四","五","六"].map(x=>"<span>"+x+"</span>").join("")+'</div><div class="calendar-days">'+cells+'</div></div><div id="calendarSelected" class="calendar-selected"><span>SELECTED DAY</span><h4>'+(selectedCalendarDate||year+"-"+String(month+1).padStart(2,"0")+"-01")+'</h4><p>選擇日期以查看安排。</p></div><h4 class="section-kicker">UPCOMING</h4><div class="record-list">'+data.calendar.map(card).join("")+'</div>';
+  }
+  function runSystemSearch(q){
+    const out=$("systemSearchResults");if(!out)return;const term=(q||"").trim().toLowerCase();
+    if(!term){out.innerHTML="<p>搜尋訊息、日記、行程與收藏</p>";return;}
+    const found=[];
+    Object.entries(data).forEach(([key,items])=>items.forEach(item=>{if((item.title+" "+item.body+" "+(item.tag||"")+" "+(item.date||"")).toLowerCase().includes(term))found.push({key,item});}));
+    timeline.forEach(item=>{if(item.join(" ").toLowerCase().includes(term))found.push({key:"timeline",item:{date:item[0],title:item[1],body:item[2],tag:item[3]}});});
+    out.innerHTML=found.length?found.slice(0,30).map(({key,item})=>'<button type="button" class="system-result" data-result-app="'+key+'"><small>'+esc(names[key]||key)+' · '+esc(item.date||"")+'</small><strong>'+esc(item.title)+'</strong><p>'+esc(item.body||"")+'</p></button>').join(""):'<p>沒有找到相關內容。</p>';
+  }
+  function showSystemSearch(){
+    const overlay=$("searchOverlay");if(!overlay)return;overlay.classList.remove("hidden");overlay.setAttribute("aria-hidden","false");$("systemSearchInput").value="";runSystemSearch("");setTimeout(()=>$("systemSearchInput").focus(),80);
+  }
+  function hideSystemSearch(){const overlay=$("searchOverlay");if(!overlay)return;overlay.classList.add("hidden");overlay.setAttribute("aria-hidden","true");}
   function renderSearch(q){
     const out=$("searchResults");if(!out)return;const term=q.trim().toLowerCase();if(!term){out.innerHTML='<p class="subtle">輸入關鍵字開始搜尋。</p>';return;}
     const found=[];Object.entries(data).forEach(([k,rows])=>rows.forEach(row=>{if((row.title+" "+row.body+" "+(row.tag||"")).toLowerCase().includes(term))found.push({date:row.date,title:row.title,body:row.body,tag:names[k]||k});}));
@@ -198,12 +215,23 @@
   function bind(){
     document.querySelectorAll("[data-app]").forEach(b=>b.addEventListener("click",()=>openApp(b.dataset.app)));
     $("backHome").addEventListener("click",showHome);$("signinTab").addEventListener("click",()=>authMode("signin"));$("signupTab").addEventListener("click",()=>authMode("signup"));$("authForm").addEventListener("submit",handleAuth);
-    $("appPages").addEventListener("touchstart",e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY;},{passive:true});
-    $("appPages").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))setPage(homePage+(dx<0?1:-1));},{passive:true});
-    $("appPages").addEventListener("pointerdown",e=>{touchX=e.clientX;touchY=e.clientY;});$("appPages").addEventListener("pointerup",e=>{const dx=e.clientX-touchX,dy=e.clientY-touchY;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy))setPage(homePage+(dx<0?1:-1));});
+    $("appPages").addEventListener("pointerdown",e=>{touchX=e.clientX;touchY=e.clientY;});
+    $("appPages").addEventListener("pointerup",e=>{const dx=e.clientX-touchX,dy=e.clientY-touchY;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))setPage(homePage+(dx<0?1:-1));});
+    let pullStartY=0,pullStartX=0;
+    $("homeScreen").addEventListener("pointerdown",e=>{pullStartY=e.clientY;pullStartX=e.clientX;});
+    $("homeScreen").addEventListener("pointerup",e=>{const dy=e.clientY-pullStartY,dx=e.clientX-pullStartX;if(pullStartY<150&&dy>75&&Math.abs(dy)>Math.abs(dx))showSystemSearch();});
+    $("closeSearch").addEventListener("click",hideSystemSearch);
+    $("systemSearchInput").addEventListener("input",e=>runSystemSearch(e.target.value));
+    $("searchOverlay").addEventListener("click",e=>{const term=e.target.closest("[data-search-term]");if(term){$("systemSearchInput").value=term.dataset.searchTerm;runSystemSearch(term.dataset.searchTerm);return;}const result=e.target.closest("[data-result-app]");if(result){hideSystemSearch();openApp(result.dataset.resultApp);}});
+    $("appWindowContent").addEventListener("click",e=>{
+      const month=e.target.closest("[data-calendar-month]");if(month){calendarOffset+=Number(month.dataset.calendarMonth);selectedCalendarDate=null;renderCalendar($("appWindowContent"));return;}
+      const day=e.target.closest("[data-calendar-date]");if(day){selectedCalendarDate=day.dataset.calendarDate;renderCalendar($("appWindowContent"));const slot=$("calendarSelected");const entries=data.calendar.filter(x=>x.date.includes(selectedCalendarDate.slice(5).replace("-","/"))||x.date.includes(selectedCalendarDate));slot.innerHTML='<span>SELECTED DAY</span><h4>'+esc(selectedCalendarDate)+'</h4><p>'+(entries.length?entries.map(x=>esc(x.title)+" · "+esc(x.body)).join("<br>"):"目前沒有安排。")+'</p>';return;}
+      const like=e.target.closest(".social-actions span");if(like){like.classList.toggle("liked");like.textContent=like.classList.contains("liked")?"♥ 已喜歡":"♡ 喜歡";return;}
+      const play=e.target.closest(".play-button");if(play){const paused=play.textContent==="▶";play.textContent=paused?"Ⅱ":"▶";return;}
+    });
     $("signout").addEventListener("click",async()=>{await supabase.auth.signOut();await enterApp(null);});
   }
-  async function init(){
+    async function init(){
     updateClock();setInterval(updateClock,15000);bind();renderLucide();authMode("signin");
     if(!configured){showView("auth");notice("尚未設定 Supabase 連線，請檢查 config.js。");return;}
     if(!window.supabase?.createClient){showView("auth");notice("Supabase SDK 載入失敗，請檢查網路連線。");return;}
