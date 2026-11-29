@@ -10,8 +10,10 @@
   function updateClock() {
     const now=new Date(), time=now.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false});
     const date=now.toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"});
-    $("clock").innerHTML=time+" <small>"+date+"</small>"; $("heroTime").textContent=time;
-    $("heroDate").textContent=date.toUpperCase(); $("heroDay").textContent=date;
+    $("clock").innerHTML=time+" <small>"+date+"</small>";
+    if ($("homeClock")) $("homeClock").textContent=time;
+    if ($("homeDay")) $("homeDay").textContent=date;
+    if ($("phoneDate")) $("phoneDate").textContent=date;
   }
   function showView(view) { $("authView").classList.toggle("hidden",view!=="auth"); $("appView").classList.toggle("hidden",view!=="app"); }
   function setAuthMode(mode) {
@@ -85,12 +87,66 @@
   function escapeHtml(value) { return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   async function enterApp(session) {
     currentSession=session; if(!session){showView("auth");$("userEmail").textContent="";$("eventList").innerHTML="";return;}
-    showView("app"); $("userEmail").textContent=session.user.email||"";
-    try {
-      await loadEvents();
-    } catch (error) {
-      message("appMessage","載入資料失敗："+(error?.message || "請重新整理頁面"));
+    showView("app"); $("userEmail").textContent=session.user.email||""; showHome();
+
+  }
+  const appNames = {calendar:"行事曆",messages:"訊息",journal:"日記",photos:"相簿",contacts:"聯絡人",timeline:"生活時間線",work:"工作",notes:"備忘錄",health:"健康",collection:"收藏",places:"足跡",settings:"設定"};
+  let homePage=0, touchStartX=0, touchStartY=0;
+  function showHome() { $("appWindow").classList.add("hidden"); $("homeScreen").classList.remove("hidden"); }
+  async function openApp(key) {
+    $("homeScreen").classList.add("hidden"); $("appWindow").classList.remove("hidden");
+    $("appWindowTitle").textContent=appNames[key]||"APP";
+    const target=$("appWindowContent"); target.innerHTML='<div class="app-placeholder">正在讀取資料…</div>';
+    const specs={
+      calendar:{table:"ito_events",select:"id,title,body,occurred_at,event_type",order:"occurred_at"},
+      timeline:{table:"ito_events",select:"id,title,body,occurred_at,event_type,canon_status",order:"occurred_at"},
+      messages:{table:"ito_messages",select:"id,sender_name,recipient_name,content,sent_at",order:"sent_at"},
+      journal:{table:"ito_journal",select:"id,title,content,entry_date,mood",order:"entry_date"},
+      contacts:{table:"ito_contacts",select:"id,name,relationship",order:"name"},
+      photos:{table:"ito_media",select:"id,caption,taken_at,album,storage_path",order:"taken_at"},
+      work:{table:"ito_records",select:"id,title,content,occurred_at,module",order:"occurred_at"},
+      notes:{table:"ito_records",select:"id,title,content,occurred_at,module",order:"occurred_at"},
+      health:{table:"ito_records",select:"id,title,content,occurred_at,module",order:"occurred_at"},
+      collection:{table:"ito_records",select:"id,title,content,occurred_at,module",order:"occurred_at"},
+      places:{table:"ito_records",select:"id,title,content,occurred_at,module",order:"occurred_at"}
+    };
+    if(key==="settings") {
+      target.innerHTML='<div class="app-placeholder"><strong>ITO OS 設定</strong><p>私人裝置 · 僅供檢視</p><p>登入帳號：'+escapeHtml(currentSession?.user?.email||"")+'</p><p>圖片儲存：Base64（R2 預留）</p></div>'; return;
     }
+    const spec=specs[key];
+    if(!spec){target.innerHTML='<div class="app-placeholder">這個 APP 尚未啟用。</div>';return;}
+    try {
+      let query=supabase.from(spec.table).select(spec.select).order(spec.order,{ascending:false}).limit(50);
+      if(["work","notes","health","collection","places"].includes(key)) query=query.eq("module",key);
+      const {data,error}=await query;
+      if(error) throw error;
+      if(!data?.length){target.innerHTML='<div class="app-placeholder">目前還沒有紀錄。<br>此 APP 由 ITO OS 系統端維護，這裡只提供檢視。</div>';return;}
+      target.innerHTML=data.map(row=>{
+        const title=row.title||row.name||row.caption||row.sender_name||"未命名紀錄";
+        const body=row.body||row.content||row.relationship||row.album||"";
+        const date=row.occurred_at||row.sent_at||row.entry_date||row.taken_at||"";
+        const stamp=date?new Date(date).toLocaleString("zh-TW",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+        return '<article class="app-data-row"><strong>'+escapeHtml(title)+'</strong>'+(body?'<p>'+escapeHtml(typeof body==="object"?JSON.stringify(body):body)+'</p>':"")+'<small>'+escapeHtml(stamp)+(row.event_type?" · "+escapeHtml(row.event_type):"")+'</small></article>';
+      }).join("");
+    } catch(error) { target.innerHTML='<div class="app-placeholder">讀取失敗：'+escapeHtml(error.message||"未知錯誤")+'</div>'; }
+  }
+  function setHomePage(page) {
+    homePage=Math.max(0,Math.min(1,page)); $("appPages").dataset.active=String(homePage);
+    document.querySelectorAll(".page-dots span").forEach((dot,i)=>dot.classList.toggle("active",i===homePage));
+  }
+  function bindLauncher() {
+    document.querySelectorAll("[data-app]").forEach(button=>button.addEventListener("click",()=>openApp(button.dataset.app)));
+    $("backHome").addEventListener("click",showHome);
+    $("appPages").addEventListener("touchstart",e=>{touchStartX=e.changedTouches[0].clientX;touchStartY=e.changedTouches[0].clientY;},{passive:true});
+    $("appPages").addEventListener("touchend",e=>{
+      const dx=e.changedTouches[0].clientX-touchStartX,dy=e.changedTouches[0].clientY-touchStartY;
+      if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)) setHomePage(homePage+(dx<0?1:-1));
+    },{passive:true});
+    $("appPages").addEventListener("pointerdown",e=>{touchStartX=e.clientX;touchStartY=e.clientY;});
+    $("appPages").addEventListener("pointerup",e=>{
+      const dx=e.clientX-touchStartX,dy=e.clientY-touchStartY;
+      if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)) setHomePage(homePage+(dx<0?1:-1));
+    });
   }
   async function init() {
     updateClock(); setInterval(updateClock,15000);
@@ -99,7 +155,7 @@
     $("signupTab").addEventListener("click", () => setAuthMode("signup"));
     $("authSubmit").dataset.mode = "signin";
     setAuthMode("signin");
-    $("authForm").addEventListener("submit",handleAuth);
+    $("authForm").addEventListener("submit",handleAuth); bindLauncher();
     $("signout").addEventListener("click",async()=>{ await supabase.auth.signOut(); await enterApp(null); });
     if(!configured){showView("auth");$("authView").innerHTML='<div class="brand-mark">◎</div><p class="eyebrow">CONFIGURATION REQUIRED</p><h1>尚未設定資料庫連線</h1><p class="intro">請複製 config.example.js 為 config.js，填入 Supabase Project URL 與 Publishable Key。</p>';return;}
     if(!window.supabase?.createClient){showView("auth");message("authMessage","Supabase SDK 載入失敗，請檢查網路連線。");return;}
