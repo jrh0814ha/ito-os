@@ -157,7 +157,7 @@
   function showEmptyState(target,label="目前沒有紀錄"){if(!target||target.querySelector(".empty-state"))return;target.insertAdjacentHTML("beforeend",'<div class="empty-state"><span>NO RECORDS</span><p>'+esc(label)+'</p></div>');}
   async function loadRemote(key,target){
     if(!supabase||!currentSession){showEmptyState(target,"尚未連接資料庫。");return;}
-    const map={messages:["ito_messages","*","sent_at"],journal:["ito_journal","*","entry_date"],contacts:["ito_contacts","*","created_at"],calendar:["ito_events","*","occurred_at"],timeline:["ito_events","*","occurred_at"],work:["ito_projects","*","updated_at"],notes:["ito_notes","*","updated_at"],health:["ito_health_logs","*","measured_at"],collection:["ito_collections","*","created_at"],places:["ito_places","*","visited_at"],social:["ito_social_posts","*","posted_at"],wallet:["ito_transactions","*","occurred_at"],phone:["ito_call_logs","*","started_at"],music:["ito_tracks","*","track_order"],thread:["ito_relationships","*","created_at"]};
+    const map={messages:["ito_messages","*","sent_at"],journal:["ito_journal","*","entry_date"],contacts:["ito_contacts","*","created_at"],calendar:["ito_events","*","occurred_at"],timeline:["ito_events","*","occurred_at"],work:["ito_projects","*","updated_at"],notes:["ito_notes","*","updated_at"],health:["ito_health_logs","*","measured_at"],collection:["ito_collections","*","created_at"],places:["ito_places","*","visited_at"],social:["ito_social_posts","*","posted_at"],wallet:["ito_transactions","*","occurred_at"],phone:["ito_call_logs","*","started_at"],music:["ito_tracks","*,playlist:ito_playlists(title)","track_order"],thread:["ito_relationships","*","created_at"]};
     const spec=map[key];if(!spec)return;
     try{
       let query=supabase.from(spec[0]).select(spec[1]).order(spec[2],{ascending:false,nullsFirst:false}).limit(50);
@@ -182,7 +182,7 @@
         else if(key==="social")body=r.content||"";
         else if(key==="wallet")body=(r.transaction_type==="expense"?"支出":r.transaction_type==="income"?"收入":"轉帳")+" · "+r.currency+" "+Number(r.amount).toLocaleString("zh-TW")+(r.merchant?" · "+r.merchant:"")+(r.note?" · "+r.note:"");
         else if(key==="phone")body=(r.direction==="missed"?"未接":r.direction==="incoming"?"來電":"撥出")+" · "+Math.floor((r.duration_seconds||0)/60)+" 分鐘";
-        else if(key==="music")body=[r.artist,r.album].filter(Boolean).join(" · ");
+        else if(key==="music")body=[r.artist,r.album,r.playlist?.title].filter(Boolean).join(" · ");
         else if(key==="thread")body=r.description||r.relationship_type||"";
         else body=typeof r.content==="string"?r.content:JSON.stringify(r.content||"");
         const date= r.sent_at||r.entry_date||r.occurred_at||r.started_at||r.measured_at||r.visited_at||r.posted_at||r.created_at||r.updated_at||"";
