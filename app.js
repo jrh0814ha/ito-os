@@ -15,19 +15,46 @@
   }
   function showView(view) { $("authView").classList.toggle("hidden",view!=="auth"); $("appView").classList.toggle("hidden",view!=="app"); }
   function setAuthMode(mode) {
-    authMode=mode; $("signinTab").classList.toggle("selected",mode==="signin"); $("signupTab").classList.toggle("selected",mode==="signup");
-    $("authSubmit").textContent=mode==="signin"?"登入 ITO OS":"建立帳號"; message("authMessage","");
+    authMode = mode === "signup" ? "signup" : "signin";
+    const signingUp = authMode === "signup";
+    $("signinTab").classList.toggle("selected", !signingUp);
+    $("signupTab").classList.toggle("selected", signingUp);
+    $("signinTab").setAttribute("aria-pressed", String(!signingUp));
+    $("signupTab").setAttribute("aria-pressed", String(signingUp));
+    $("authSubmit").textContent = signingUp ? "建立帳號" : "登入 ITO OS";
+    $("authSubmit").dataset.mode = authMode;
+    $("password").autocomplete = signingUp ? "new-password" : "current-password";
+    message("authMessage", signingUp ? "建立新帳號：請輸入 Email 與至少 8 個字元的密碼。" : "");
   }
   async function handleAuth(e) {
-    e.preventDefault(); if(busy)return; setBusy(true); message("authMessage","");
-    const email=$("email").value.trim(), password=$("password").value;
-    const result=authMode==="signin"
-      ? await supabase.auth.signInWithPassword({email,password})
-      : await supabase.auth.signUp({email,password});
-    if(result.error) message("authMessage",result.error.message);
-    else if(authMode==="signup"&&!result.data.session) message("authMessage","註冊已送出。請先到信箱完成驗證，再回來登入。");
-    else message("authMessage","登入成功。");
-    setBusy(false);
+    e.preventDefault();
+    if (busy) return;
+    if (!supabase) { message("authMessage", "登入服務尚未就緒，請重新整理頁面。"); return; }
+    const mode = authMode;
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    if (!email || password.length < 8) {
+      message("authMessage", "請確認 Email 格式正確，密碼至少需要 8 個字元。");
+      return;
+    }
+    setBusy(true);
+    message("authMessage", mode === "signup" ? "正在建立帳號…" : "正在登入…");
+    try {
+      const result = mode === "signin"
+        ? await supabase.auth.signInWithPassword({ email, password })
+        : await supabase.auth.signUp({ email, password });
+      if (result.error) {
+        message("authMessage", result.error.message);
+      } else if (mode === "signup" && !result.data.session) {
+        message("authMessage", "帳號申請已送出。請到信箱完成驗證，再回來登入。");
+      } else {
+        message("authMessage", mode === "signup" ? "帳號建立成功，正在載入…" : "登入成功，正在載入…");
+      }
+    } catch (error) {
+      message("authMessage", "操作失敗：" + (error?.message || "請稍後重試。"));
+    } finally {
+      setBusy(false);
+    }
   }
   async function loadEvents() {
     message("appMessage",""); $("eventList").innerHTML=""; $("emptyState").classList.add("hidden");
@@ -63,14 +90,18 @@
   }
   async function init() {
     updateClock(); setInterval(updateClock,15000);
-    $("signinTab").addEventListener("click",()=>setAuthMode("signin")); $("signupTab").addEventListener("click",()=>setAuthMode("signup"));
+    // Delegate tab clicks from the tab bar so taps on mobile always switch modes.
+    $("signinTab").addEventListener("click", () => setAuthMode("signin"));
+    $("signupTab").addEventListener("click", () => setAuthMode("signup"));
+    $("authSubmit").dataset.mode = "signin";
+    setAuthMode("signin");
     $("authForm").addEventListener("submit",handleAuth); $("composer").addEventListener("submit",addEvent);
     $("toggleComposer").addEventListener("click",()=>$("composer").classList.toggle("hidden"));
     $("cancelComposer").addEventListener("click",()=>$("composer").classList.add("hidden"));
     $("signout").addEventListener("click",()=>supabase.auth.signOut());
     if(!configured){showView("auth");$("authView").innerHTML='<div class="brand-mark">◎</div><p class="eyebrow">CONFIGURATION REQUIRED</p><h1>尚未設定資料庫連線</h1><p class="intro">請複製 config.example.js 為 config.js，填入 Supabase Project URL 與 Publishable Key。</p>';return;}
     if(!window.supabase?.createClient){showView("auth");message("authMessage","Supabase SDK 載入失敗，請檢查網路連線。");return;}
-    supabase=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_PUBLISHABLE_KEY);
+    supabase = window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_PUBLISHABLE_KEY);
     // Show a usable screen immediately; session restoration must never leave a blank page.
     showView("auth");
     message("authMessage","正在確認登入狀態…");
