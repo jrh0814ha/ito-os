@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#141316"><title>ITO OS · Personal Life System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=10">
+<link rel="stylesheet" href="./styles.css?v=11">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js?v=4"></script>
 <script defer src="https://unpkg.com/lucide@1.84.0/dist/umd/lucide.min.js"></script><script>
@@ -43,30 +43,25 @@ window.addEventListener("unhandledrejection", function(event) {
 <div id="appPages" class="app-pages">
 <div class="app-page" data-page="0"><div class="app-page-heading"><span>DAILY / LIFE</span><small>日常生活</small></div>
 <button class="app-icon" data-app="calendar"><span class="app-glyph glyph-calendar"><i data-lucide="calendar-days"></i></span><span>行事曆</span></button>
-<button class="app-icon" data-app="messages"><span class="app-glyph glyph-message"><i data-lucide="messages-square"></i></span><span>訊息</span></button>
 <button class="app-icon" data-app="journal"><span class="app-glyph glyph-journal"><i data-lucide="notebook-pen"></i></span><span>日記</span></button>
-<button class="app-icon" data-app="photos"><span class="app-glyph glyph-photos"><i data-lucide="images"></i></span><span>相簿</span></button>
-<button class="app-icon" data-app="contacts"><span class="app-glyph glyph-contacts"><i data-lucide="contact-round"></i></span><span>聯絡人</span></button>
-<button class="app-icon" data-app="timeline"><span class="app-glyph glyph-timeline"><i data-lucide="clock-3"></i></span><span>生活時間線</span></button>
-<button class="app-icon" data-app="social"><span class="app-glyph glyph-social"><i data-lucide="users"></i></span><span>朋友圈</span></button>
-<button class="app-icon" data-app="wallet"><span class="app-glyph glyph-wallet"><i data-lucide="wallet"></i></span><span>錢包</span></button>
-</div>
-<div class="app-page" data-page="1"><div class="app-page-heading"><span>PERSONAL / MORE</span><small>個人領域</small></div>
 <button class="app-icon" data-app="work"><span class="app-glyph glyph-work"><i data-lucide="briefcase-business"></i></span><span>工作</span></button>
 <button class="app-icon" data-app="notes"><span class="app-glyph glyph-notes"><i data-lucide="sticky-note"></i></span><span>備忘錄</span></button>
+<button class="app-icon" data-app="search"><span class="app-glyph glyph-search"><i data-lucide="search"></i></span><span>搜尋</span></button>
 <button class="app-icon" data-app="health"><span class="app-glyph glyph-health"><i data-lucide="heart-pulse"></i></span><span>健康</span></button>
+</div>
+<div class="app-page" data-page="1"><div class="app-page-heading"><span>PERSONAL / MORE</span><small>個人領域</small></div>
+<button class="app-icon" data-app="social"><span class="app-glyph glyph-social"><i data-lucide="users"></i></span><span>朋友圈</span></button>
+<button class="app-icon" data-app="wallet"><span class="app-glyph glyph-wallet"><i data-lucide="wallet"></i></span><span>錢包</span></button>
+<button class="app-icon" data-app="contacts"><span class="app-glyph glyph-contacts"><i data-lucide="contact-round"></i></span><span>聯絡人</span></button>
 <button class="app-icon" data-app="collection"><span class="app-glyph glyph-collection"><i data-lucide="bookmark"></i></span><span>收藏</span></button>
 <button class="app-icon" data-app="places"><span class="app-glyph glyph-places"><i data-lucide="map-pin"></i></span><span>足跡</span></button>
-<button class="app-icon" data-app="settings"><span class="app-glyph glyph-settings"><i data-lucide="settings-2"></i></span><span>設定</span></button>
-<button class="app-icon" data-app="phone"><span class="app-glyph glyph-phone"><i data-lucide="phone"></i></span><span>通話</span></button>
 <button class="app-icon" data-app="music"><span class="app-glyph glyph-music"><i data-lucide="music-2"></i></span><span>音樂</span></button>
-<button class="app-icon" data-app="search"><span class="app-glyph glyph-search"><i data-lucide="search"></i></span><span>搜尋</span></button>
 <button class="app-icon" data-app="thread"><span class="app-glyph glyph-thread"><i data-lucide="git-branch"></i></span><span>絲線</span></button>
 </div></div>
 <div class="page-dots"><span class="active"></span><span></span></div>
-<div class="dock"><button class="app-icon" data-app="messages"><span class="app-glyph glyph-message"><i data-lucide="messages-square"></i></span><span>訊息</span></button><button class="app-icon" data-app="photos"><span class="app-glyph glyph-photos"><i data-lucide="images"></i></span><span>相簿</span></button><button class="app-icon" data-app="timeline"><span class="app-glyph glyph-timeline"><i data-lucide="clock-3"></i></span><span>時間線</span></button></div>
+<div class="dock"><button class="app-icon" data-app="phone"><span class="app-glyph glyph-phone"><i data-lucide="phone"></i></span><span>通話</span></button><button class="app-icon" data-app="messages"><span class="app-glyph glyph-message"><i data-lucide="messages-square"></i></span><span>訊息</span></button><button class="app-icon" data-app="photos"><span class="app-glyph glyph-photos"><i data-lucide="images"></i></span><span>相簿</span></button><button class="app-icon" data-app="timeline"><span class="app-glyph glyph-timeline"><i data-lucide="clock-3"></i></span><span>時間線</span></button></div>
 </section>
 <section id="appWindow" class="app-window hidden"><header class="app-window-header"><button id="backHome" class="back-button">‹ 桌面</button><div><p class="eyebrow">ITO APPLICATION</p><h2 id="appWindowTitle">APP</h2></div></header><div id="appWindowContent" class="app-window-content"></div></section>
 </section>
-<footer><span>ITO OS · BUILD 0.7.0</span><span>PRIVATE / CONTINUOUS WORLD</span></footer>
+<footer><span>ITO OS · BUILD 0.7.1</span><span>PRIVATE / CONTINUOUS WORLD</span></footer>
 </main></body></html>
