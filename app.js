@@ -122,14 +122,58 @@
   function panel(title,sub,items){return '<div class="app-intro"><p class="eyebrow">PERSONAL ARCHIVE</p><h3>'+esc(title)+'</h3><p>'+esc(sub)+'</p></div><div class="record-list">'+items.map(card).join("")+'</div>';}
   function openApp(key){
     $("homeScreen").classList.add("hidden");$("appWindow").classList.remove("hidden");$("appWindowTitle").textContent=names[key]||"APP";const target=$("appWindowContent");
-    if(key==="settings"){target.innerHTML='<div class="settings-card"><p class="eyebrow">DEVICE INFORMATION</p><h3>ITO · PRIVATE DEVICE</h3><p>帳號：'+esc(currentSession?.user?.email||"")+'</p><p>資料來源：Supabase 私人資料庫</p><p>顯示模式：唯讀</p><p>版本：ITO OS 0.4</p><p class="subtle">此裝置的生活內容包含共同經歷與合理創作的日常，會以標籤區分。</p></div>';return;}
-    if(key==="photos"){target.innerHTML='<div class="app-intro"><p class="eyebrow">PRIVATE ALBUM</p><h3>相簿</h3><p>目前收錄的影像分類與回憶索引。</p></div><div class="album-grid"><div class="album-tile album-night"><span>01</span><strong>夜間散步</strong><small>4 張 · 11 月</small></div><div class="album-tile album-desk"><span>02</span><strong>桌面日常</strong><small>8 張 · 11 月</small></div><div class="album-tile album-city"><span>03</span><strong>城市切片</strong><small>6 張 · 10 月</small></div><div class="album-tile album-object"><span>04</span><strong>隨手收藏</strong><small>3 張 · 未分類</small></div></div><p class="subtle">資料庫照片會在下方同步顯示。</p>';loadPhotos(target);return;}
-    if(key==="timeline"){target.innerHTML=panel("最近一個月","2026.11 / LIFE LOG",timeline.map(x=>({date:x[0],title:x[1],body:x[2],tag:x[3]})));loadRemote(key,target);return;}
-    if(key==="search"){target.innerHTML='<div class="app-intro"><p class="eyebrow">LOCAL INDEX</p><h3>搜尋這支手機</h3><p>搜尋訊息、日記、工作、地點與私人收藏。</p></div><input id="deviceSearch" class="search-input" placeholder="輸入關鍵字，例如：白色、阿澤、工作"><div id="searchResults" class="record-list"><p class="subtle">輸入關鍵字開始搜尋。</p></div>';const input=$("deviceSearch");input.addEventListener("input",()=>renderSearch(input.value));return;}
-    if(key==="music"){target.innerHTML='<div class="music-cover"><span>ITO / AFTER HOURS</span><div class="vinyl"></div><strong>凌晨之後</strong><small>12 tracks · private playlist</small></div>'+panel("最近播放","不一定要有歌詞。",data.music);return;}
-    if(key==="calendar"){target.innerHTML=panel("近期安排","十一月底至十二月初",data.calendar);return;}
-    target.innerHTML=panel(names[key]||"私人紀錄", "最近一個月 · "+(key==="messages"?"私人訊息與群組":key==="social"?"朋友近況與個人動態":"私人裝置資料"),data[key]||[]);
-    loadRemote(key,target);
+    const rows=data[key]||[];
+    const intro=(eyebrow,title,desc)=>'<div class="app-intro"><p class="eyebrow">'+eyebrow+'</p><h3>'+title+'</h3><p>'+desc+'</p></div>';
+    const list=items=>'<div class="record-list">'+items.map(card).join("")+'</div>';
+    if(key==="settings"){target.innerHTML='<div class="settings-card"><p class="eyebrow">DEVICE INFORMATION</p><h3>ITO · PRIVATE DEVICE</h3><p>帳號：'+esc(currentSession?.user?.email||"")+'</p><p>資料來源：Supabase 私人資料庫</p><p>顯示模式：唯讀</p><p>版本：ITO OS 0.6</p><p class="subtle">既定設定、共同經歷與生活補完分開保存。</p></div>';return;}
+    if(key==="photos"){target.innerHTML=intro("VISUAL ARCHIVE","相簿","以影像而不是文字整理生活。")+'<div class="album-grid"><div class="album-tile album-night"><span>01 / 04</span><strong>夜間散步</strong><small>11 月 · 城市</small></div><div class="album-tile album-desk"><span>02 / 04</span><strong>桌面日常</strong><small>11 月 · 私人</small></div><div class="album-tile album-city"><span>03 / 04</span><strong>城市切片</strong><small>10 月 · 足跡</small></div><div class="album-tile album-object"><span>04 / 04</span><strong>隨手收藏</strong><small>未分類</small></div></div><p class="subtle">已同步的原始照片會顯示在這裡。</p>';loadPhotos(target);return;}
+    if(key==="timeline"){
+      target.innerHTML=intro("CHRONOLOGY / NOV 2026","生活時間線","只記錄事件發生的時間、地點與參與者，不收錄日記全文。")+'<div class="timeline-track">'+timeline.map(x=>'<article class="timeline-event"><div class="timeline-date">'+esc(x[0])+'</div><div class="timeline-pin"></div><div class="timeline-copy"><span>'+esc(x[3])+'</span><h4>'+esc(x[1])+'</h4><p>'+esc(x[2])+'</p></div></article>').join("")+'</div>';return;
+    }
+    if(key==="journal"){
+      target.innerHTML=intro("PRIVATE WRITING / ONLY ME","私人日記","不整理事件，只留下當時的想法。")+'<div class="journal-stack">'+rows.map((r,i)=>'<article class="journal-sheet"><div class="journal-date">'+esc(r.date)+' <span>ENTRY 0'+(i+1)+'</span></div><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p><small>'+esc(r.tag||"PRIVATE")+'</small></article>').join("")+'</div>';loadRemote(key,target);return;
+    }
+    if(key==="messages"){
+      target.innerHTML=intro("INBOX / PRIVATE CHAT","訊息","私人對話與群組，按最近活動排列。")+'<div class="chat-list">'+rows.map((r,i)=>'<article class="chat-preview"><div class="chat-avatar">'+(i===0?"I":i===1?"A":i===2?"知":"她")+'</div><div class="chat-preview-main"><div><strong>'+esc(r.title)+'</strong><time>'+esc(r.date)+'</time></div><p>'+esc(r.body)+'</p><small>'+esc(r.tag)+'</small></div></article>').join("")+'</div>';loadRemote(key,target);return;
+    }
+    if(key==="contacts"){
+      target.innerHTML=intro("PEOPLE / ADDRESS BOOK","通訊錄","依關係整理，不只是電話號碼。")+'<div class="contact-list">'+rows.map((r,i)=>'<article class="contact-row"><div class="contact-avatar contact-tone-'+i+'">'+esc((r.title||"?").slice(0,1))+'</div><div><strong>'+esc(r.title)+'</strong><p>'+esc(r.body)+'</p><small>'+esc(r.tag)+'</small></div><span class="contact-arrow">›</span></article>').join("")+'</div>';loadRemote(key,target);return;
+    }
+    if(key==="social"){
+      target.innerHTML=intro("CIRCLE / RECENT POSTS","朋友圈","朋友的近況，以及不一定公開的生活片段。")+'<div class="social-feed">'+rows.map((r,i)=>'<article class="social-post"><div class="social-author"><div class="social-avatar">'+(i===0?"A":i===1?"知":"I")+'</div><div><strong>'+esc(r.title.split("｜")[0])+'</strong><small>'+esc(r.date)+' · '+esc(r.tag)+'</small></div><span>•••</span></div><p>'+esc(r.body)+'</p><div class="social-actions"><span>♡ 喜歡</span><span>◯ 留言</span><span>↗ 分享</span></div></article>').join("")+'</div>';loadRemote(key,target);return;
+    }
+    if(key==="calendar"){
+      target.innerHTML=intro("SCHEDULE / DEC 2026","行事曆","安排還沒發生的事。")+'<div class="calendar-month"><div class="calendar-month-head"><strong>DECEMBER</strong><span>2026　　‹　›</span></div><div class="calendar-week">'+["日","一","二","三","四","五","六"].map(x=>"<span>"+x+"</span>").join("")+'</div><div class="calendar-days">'+Array.from({length:35},(_,i)=>{const d=i-1;return '<span class="'+(d===1?"today":"")+'">'+(d<1?"":d>31?"":d)+'</span>';}).join("")+'</div></div><h4 class="section-kicker">UPCOMING</h4>'+list(rows);return;
+    }
+    if(key==="work"){
+      target.innerHTML=intro("STUDIO / PROJECTS","工作台","專案進度、正在處理的問題與工作筆記。")+'<div class="work-summary"><div><strong>03</strong><small>進行中</small></div><div><strong>08</strong><small>本月完成</small></div><div><strong>02</strong><small>待確認</small></div></div><h4 class="section-kicker">CURRENT PROJECTS</h4><div class="project-board">'+rows.map((r,i)=>'<article class="project-card"><div><span>0'+(i+1)+' / PROJECT</span><small>'+esc(r.tag)+'</small></div><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p><div class="project-progress"><i style="width:'+(i===0?"72":i===1?"48":"86")+'%"></i></div></article>').join("")+'</div>';loadRemote(key,target);return;
+    }
+    if(key==="wallet"){
+      target.innerHTML=intro("FINANCE / PERSONAL","錢包","日常支出紀錄。")+'<div class="wallet-balance"><small>NOVEMBER SPENDING</small><strong>NT$ 1,285</strong><span>本月已記錄的示範消費</span></div><div class="wallet-ledger">'+rows.map(r=>'<article><div class="ledger-icon">↗</div><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.date)+' · '+esc(r.tag)+'</small></div><b>'+esc((r.body.match(/NT\$ ?[\d,]+/)||[""])[0])+'</b></article>').join("")+'</div>';return;
+    }
+    if(key==="phone"){
+      target.innerHTML=intro("CALL HISTORY / RECENT","通話紀錄","最近聯絡過的人。")+'<div class="call-list">'+rows.map(r=>'<article><div class="call-symbol">↙</div><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.date)+' · '+esc(r.tag)+'</small></div><span>'+esc(r.body.split("·")[0])+'</span></article>').join("")+'</div>';return;
+    }
+    if(key==="music"){
+      target.innerHTML='<div class="music-player"><div class="music-art"><div class="vinyl"></div><span>ITO / AFTER HOURS</span></div><p class="eyebrow">NOW PLAYING</p><h3>凌晨之後</h3><p class="music-subtitle">A quiet playlist for late hours</p><div class="music-progress"><i></i></div><div class="music-times"><span>01:42</span><span>04:18</span></div><div class="music-controls"><button>⏮</button><button class="play-button">Ⅱ</button><button>⏭</button></div></div><h4 class="section-kicker">UP NEXT</h4>'+list(rows);return;
+    }
+    if(key==="collection"){
+      target.innerHTML=intro("PERSONAL CABINET / SAVED","私人收藏","留下喜歡的書、電影、物件與聲音。")+'<div class="collection-shelf">'+rows.map((r,i)=>'<article class="collection-item"><div class="collection-index">0'+(i+1)+'</div><div><small>'+esc(r.tag)+'</small><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p></div><span>↗</span></article>').join("")+'</div>';loadRemote(key,target);return;
+    }
+    if(key==="notes"){
+      target.innerHTML=intro("QUICK NOTES / PINNED","備忘錄","短句、清單與待查事項，不是長篇日記。")+'<div class="note-paper">'+rows.map((r,i)=>'<article><span>'+esc(r.date)+'</span><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p></article>').join("")+'</div>';loadRemote(key,target);return;
+    }
+    if(key==="health"){
+      target.innerHTML=intro("WELLBEING / CHECK-IN","狀態紀錄","睡眠、精神與身體照顧。")+'<div class="wellness-grid"><div><small>SLEEP</small><strong>—</strong><span>尚未記錄</span></div><div><small>ENERGY</small><strong>OK</strong><span>普通</span></div><div><small>MOVEMENT</small><strong>01</strong><span>今日活動</span></div></div>'+list(rows);loadRemote(key,target);return;
+    }
+    if(key==="places"){
+      target.innerHTML=intro("PLACES / FOOTPRINTS","足跡","去過的地方與當時留下的片段。")+'<div class="place-map"><div class="map-road road-a"></div><div class="map-road road-b"></div><div class="map-river"></div><span class="map-label label-a">KAOHSIUNG</span><span class="map-label label-b">CITY NOTES</span><i class="map-pin pin-a"></i><i class="map-pin pin-b"></i><i class="map-pin pin-c"></i></div>'+list(rows);loadRemote(key,target);return;
+    }
+    if(key==="thread"){
+      target.innerHTML=intro("WORLD MODEL / CONNECTIONS","絲線","人物、事件與設定之間的關係索引。")+'<div class="thread-visual"><div class="thread-node node-center">ITO</div><div class="thread-node node-one">人物</div><div class="thread-node node-two">事件</div><div class="thread-node node-three">設定</div><i class="thread-line line-one"></i><i class="thread-line line-two"></i><i class="thread-line line-three"></i></div>'+list(rows);return;
+    }
+    if(key==="search"){target.innerHTML=intro("LOCAL INDEX","全機搜尋","搜尋訊息、日記、工作、地點與私人收藏。")+'<input id="deviceSearch" class="search-input" placeholder="輸入關鍵字，例如：白色、阿澤、工作"><div id="searchResults" class="record-list"><p class="subtle">輸入關鍵字開始搜尋。</p></div>';const input=$("deviceSearch");input.addEventListener("input",()=>renderSearch(input.value));return;}
+    target.innerHTML=intro("PERSONAL ARCHIVE",names[key]||"私人紀錄","ITO 的私人生活資料。")+list(rows);loadRemote(key,target);
   }
   function renderSearch(q){
     const out=$("searchResults");if(!out)return;const term=q.trim().toLowerCase();if(!term){out.innerHTML='<p class="subtle">輸入關鍵字開始搜尋。</p>';return;}
