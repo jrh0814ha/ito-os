@@ -351,7 +351,8 @@
       if(prev||next||track){const count=data.music.length;musicIndex=track?Number(track.dataset.musicIndex):(musicIndex+(next?1:count-1))%count;renderMusic($("appWindowContent"));return;}
       const play=e.target.closest(".play-button");if(play){const paused=play.dataset.paused==="true";play.dataset.paused=String(!paused);play.innerHTML=paused?'<i data-lucide="pause"></i>':'<i data-lucide="play"></i>';renderLucide();return;}
       if(e.target.closest("#clearAppDate")){const f=$("appDateFilter");if(f)f.value="";filterByDate("");return;}
-      const project=e.target.closest("[data-work-project]");if(project){openProjectDetail(project.dataset.workProject);return;}\n      const threadNode=e.target.closest("[data-thread-node]");
+      const project=e.target.closest("[data-work-project]");if(project){openProjectDetail(project.dataset.workProject);return;}
+      const threadNode=e.target.closest("[data-thread-node]");
       if(threadNode){
         document.querySelectorAll("[data-thread-node]").forEach(n=>n.classList.toggle("selected",n===threadNode));loadThreadNode(threadNode.dataset.threadNode);return;
       }
