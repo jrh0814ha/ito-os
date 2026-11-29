@@ -40,6 +40,10 @@ window.addEventListener("unhandledrejection", function(event) {
 <section id="homeScreen" class="home-screen">
 <div class="home-greeting"><p class="eyebrow">ITO · PERSONAL DEVICE</p><h1 id="homeClock">--:--</h1><p id="homeDay"></p></div>
 <section class="home-feature"><div class="feature-top"><span>PERSONAL LOG / 11.30</span><span>MONDAY</span></div><div class="feature-body"><div class="feature-copy"><p>THE QUIET HOURS</p><h2>把日子，<br>慢慢收好。</h2><span>十一月生活紀錄 · 09 entries</span></div><div class="feature-art" aria-hidden="true"><i class="art-orbit orbit-a"></i><i class="art-orbit orbit-b"></i><i class="art-core"></i></div></div><button class="feature-link" data-app="timeline">查看本月紀錄 <span>↗</span></button></section>
+<div class="home-widgets" aria-label="快速資訊小組件">
+<button class="home-widget agenda-widget" data-app="calendar"><span class="widget-kicker">THIS WEEK</span><span class="widget-date" id="widgetDate">30</span><span class="widget-title">行程安排</span><span class="widget-foot">查看行事曆 <i data-lucide="arrow-up-right"></i></span></button>
+<button class="home-widget listening-widget" data-app="music"><span class="widget-kicker">NOW / PLAYLIST</span><span class="widget-disc"><i data-lucide="music-2"></i></span><span class="widget-title">After Hours</span><span class="widget-foot">打開音樂 <i data-lucide="arrow-up-right"></i></span></button>
+</div>
 <div id="appPages" class="app-pages">
 <div class="app-page" data-page="0"><div class="app-page-heading"><span>DAILY / LIFE</span><small>日常生活</small></div>
 <button class="app-icon" data-app="work"><span class="app-glyph glyph-work"><i data-lucide="briefcase-business"></i></span><span>工作</span></button>
