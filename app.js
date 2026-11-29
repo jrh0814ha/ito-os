@@ -94,7 +94,8 @@
     ["11/12","朋友晚餐","和朋友聊工作、書和生活近況。","生活補完"],
     ["11/05","夜間散步","沿河岸走了一段路，沒有戴耳機。","生活補完"]
   ];
-  function renderLucide(){ if(window.lucide && typeof window.lucide.createIcons === "function"){ window.lucide.createIcons({attrs:{"stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round"}}); } }\n  function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function renderLucide(){ if(window.lucide && typeof window.lucide.createIcons === "function"){ window.lucide.createIcons({attrs:{"stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round"}}); } }
+  function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function updateClock(){
     const n=new Date(), t=n.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false}), d=n.toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"});
     $("clock").innerHTML=t+" <small>"+d+"</small>"; $("homeClock").textContent=t; $("homeDay").textContent=d; $("phoneDate").textContent=d;
