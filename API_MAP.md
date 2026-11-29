@@ -37,3 +37,18 @@ Domain records carry canon_status (established_canon, confirmed_in_chat, fiction
 - Never expose the service-role key.
 - Query only the app's own table, order by its date field, and limit result sets.
 - Keep Base64 media small; migrate large media to object storage later.
+
+## Browser CRUD helper
+
+After authentication, the client exposes `window.itoApi` for application code and trusted automation workflows. It supports `list(table, options)`, `create(table, payload)`, `update(table, id, patch)`, and `remove(table, id)`. The helper uses the current authenticated session, injects the current owner ID on create, blocks unsupported table names, prevents owner ID changes on update, and relies on RLS as the final authorization boundary. No write controls are exposed in the user interface.
+
+Example:
+
+```js
+const notes = await window.itoApi.list('ito_notes', { orderBy: 'updated_at' });
+const note = await window.itoApi.create('ito_notes', {
+  title: 'Example', content: 'Private note', is_pinned: false,
+  canon_status: 'fictional_extension', source: 'ito_authored'
+});
+await window.itoApi.update('ito_notes', note.id, { is_pinned: true });
+```
