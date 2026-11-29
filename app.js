@@ -172,7 +172,7 @@
       target.innerHTML=intro("PLACES / FOOTPRINTS","足跡","去過的地方與當時留下的片段。")+'<div class="place-map"><div class="map-road road-a"></div><div class="map-road road-b"></div><div class="map-river"></div><span class="map-label label-a">KAOHSIUNG</span><span class="map-label label-b">CITY NOTES</span><i class="map-pin pin-a"></i><i class="map-pin pin-b"></i><i class="map-pin pin-c"></i></div>'+list(rows);loadRemote(key,target);return;
     }
     if(key==="thread"){
-      target.innerHTML=intro("WORLD MODEL / CONNECTIONS","絲線","人物、事件與設定之間的關係索引。")+'<div class="thread-visual"><div class="thread-node node-center">ITO</div><div class="thread-node node-one">人物</div><div class="thread-node node-two">事件</div><div class="thread-node node-three">設定</div><i class="thread-line line-one"></i><i class="thread-line line-two"></i><i class="thread-line line-three"></i></div>'+list(rows);return;
+      target.innerHTML=intro("WORLD MODEL / CONNECTIONS","絲線","ITO 的私人關係圖譜。把人物、事件、地點與重要決定連成網絡，查看一件事如何牽動另一件事。")+'<div class="thread-visual"><div class="thread-node node-center">ITO</div><div class="thread-node node-one">人物</div><div class="thread-node node-two">事件</div><div class="thread-node node-three">設定</div><i class="thread-line line-one"></i><i class="thread-line line-two"></i><i class="thread-line line-three"></i></div>'+list(rows);return;
     }
     if(key==="search"){target.innerHTML=intro("LOCAL INDEX","全機搜尋","搜尋訊息、日記、工作、地點與私人收藏。")+'<input id="deviceSearch" class="search-input" placeholder="輸入關鍵字，例如：白色、阿澤、工作"><div id="searchResults" class="record-list"><p class="subtle">輸入關鍵字開始搜尋。</p></div>';const input=$("deviceSearch");input.addEventListener("input",()=>renderSearch(input.value));return;}
     target.innerHTML=intro("PERSONAL ARCHIVE",names[key]||"私人紀錄","ITO 的私人生活資料。")+list(rows);loadRemote(key,target);
@@ -196,6 +196,15 @@
     const overlay=$("searchOverlay");if(!overlay)return;overlay.classList.remove("hidden");overlay.setAttribute("aria-hidden","false");$("systemSearchInput").value="";runSystemSearch("");setTimeout(()=>$("systemSearchInput").focus(),80);
   }
   function hideSystemSearch(){const overlay=$("searchOverlay");if(!overlay)return;overlay.classList.add("hidden");overlay.setAttribute("aria-hidden","true");}
+  function setScreenBrightness(value){
+    const v=Math.max(35,Math.min(100,Number(value)||100));
+    document.documentElement.style.setProperty("--ito-screen-dim",String((100-v)/100*.58));
+    try{localStorage.setItem("ito-os:brightness",String(v));}catch(e){}
+    const slider=$("brightnessSlider");if(slider)slider.value=String(v);
+  }
+  function showBrightness(){const panel=$("brightnessPanel");if(panel){panel.classList.remove("hidden");panel.setAttribute("aria-hidden","false");}}
+  function hideBrightness(){const panel=$("brightnessPanel");if(panel){panel.classList.add("hidden");panel.setAttribute("aria-hidden","true");}}
+
   function renderSearch(q){
     const out=$("searchResults");if(!out)return;const term=q.trim().toLowerCase();if(!term){out.innerHTML='<p class="subtle">輸入關鍵字開始搜尋。</p>';return;}
     const found=[];Object.entries(data).forEach(([k,rows])=>rows.forEach(row=>{if((row.title+" "+row.body+" "+(row.tag||"")).toLowerCase().includes(term))found.push({date:row.date,title:row.title,body:row.body,tag:names[k]||k});}));
@@ -222,8 +231,13 @@
     $("appPages").addEventListener("pointerdown",e=>{touchX=e.clientX;touchY=e.clientY;});
     $("appPages").addEventListener("pointerup",e=>{const dx=e.clientX-touchX,dy=e.clientY-touchY;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))setPage(homePage+(dx<0?1:-1));});
     let pullStartY=0,pullStartX=0;
-    $("homeScreen").addEventListener("pointerdown",e=>{pullStartY=e.clientY;pullStartX=e.clientX;});
-    $("homeScreen").addEventListener("pointerup",e=>{const dy=e.clientY-pullStartY,dx=e.clientX-pullStartX;if(pullStartY<150&&dy>75&&Math.abs(dy)>Math.abs(dx))showSystemSearch();});
+    $("appView").addEventListener("pointerdown",e=>{pullStartY=e.clientY;pullStartX=e.clientX;});
+    $("appView").addEventListener("pointerup",e=>{const dy=e.clientY-pullStartY,dx=e.clientX-pullStartX;if($("appWindow").classList.contains("hidden")&&pullStartY<window.innerHeight*.42&&dy>65&&Math.abs(dy)>Math.abs(dx))showSystemSearch();});
+    $("openSearch").addEventListener("click",showSystemSearch);
+    $("openBrightness").addEventListener("click",showBrightness);
+    $("closeBrightness").addEventListener("click",hideBrightness);
+    $("brightnessSlider").addEventListener("input",e=>setScreenBrightness(e.target.value));
+    $("brightnessPanel").addEventListener("pointerdown",e=>e.stopPropagation());
     $("closeSearch").addEventListener("click",hideSystemSearch);
     $("systemSearchInput").addEventListener("input",e=>runSystemSearch(e.target.value));
     $("searchOverlay").addEventListener("click",e=>{const term=e.target.closest("[data-search-term]");if(term){$("systemSearchInput").value=term.dataset.searchTerm;runSystemSearch(term.dataset.searchTerm);return;}const result=e.target.closest("[data-result-app]");if(result){hideSystemSearch();openApp(result.dataset.resultApp);}});
@@ -236,7 +250,7 @@
     $("signout").addEventListener("click",async()=>{await supabase.auth.signOut();await enterApp(null);});
   }
     async function init(){
-    updateClock();setInterval(updateClock,15000);bind();renderLucide();authMode("signin");
+    updateClock();setInterval(updateClock,15000);bind();renderLucide();try{setScreenBrightness(localStorage.getItem("ito-os:brightness")||100);}catch(e){setScreenBrightness(100);}authMode("signin");
     if(!configured){showView("auth");notice("尚未設定 Supabase 連線，請檢查 config.js。");return;}
     if(!window.supabase?.createClient){showView("auth");notice("Supabase SDK 載入失敗，請檢查網路連線。");return;}
     supabase=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_PUBLISHABLE_KEY);showView("auth");notice("正在確認登入狀態…");
