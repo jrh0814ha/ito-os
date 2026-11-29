@@ -30,7 +30,7 @@
     e.preventDefault();
     if (busy) return;
     if (!supabase) { message("authMessage", "登入服務尚未就緒，請重新整理頁面。"); return; }
-    const mode = authMode;
+    const mode = $("authSubmit").dataset.mode || authMode;
     const email = $("email").value.trim();
     const password = $("password").value;
     if (!email || password.length < 8) {
