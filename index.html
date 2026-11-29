@@ -7,14 +7,14 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css?v=4">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./config.js?v=4"></script><script defer src="./app.js?v=5"></script>
+<script src="./config.js?v=4"></script><script defer src="./app.js?v=6"></script>
 </head>
 <body><main class="shell">
 <div class="status"><span id="clock">--:-- <small id="today"></small></span><span>● PRIVATE DEVICE</span></div>
 <section id="authView" class="auth-card">
 <div class="brand-mark">◎</div><p class="eyebrow">PRIVATE PERSONAL SYSTEM</p><h1>ITO OS</h1>
 <p class="intro">私人生活紀錄與連續世界系統。登入後，資料只會依照帳號權限讀取。</p>
-<div class="auth-tabs"><button id="signinTab" class="selected" type="button">登入</button><button id="signupTab" type="button">建立帳號</button></div>
+<div class="auth-tabs"><button id="signinTab" class="selected" type="button" aria-pressed="true" onclick="document.getElementById('authSubmit').textContent='登入 ITO OS';document.getElementById('authSubmit').dataset.mode='signin';document.getElementById('signupTab').classList.remove('selected');this.classList.add('selected');document.getElementById('authMessage').textContent='';document.getElementById('authMessage').classList.add('hidden');">登入</button><button id="signupTab" type="button" aria-pressed="false" onclick="document.getElementById('authSubmit').textContent='建立帳號';document.getElementById('authSubmit').dataset.mode='signup';document.getElementById('signinTab').classList.remove('selected');this.classList.add('selected');document.getElementById('authMessage').textContent='建立新帳號：請輸入 Email 與至少 8 個字元的密碼。';document.getElementById('authMessage').classList.remove('hidden');">建立帳號</button></div>
 <form id="authForm"><label>Email<input id="email" type="email" autocomplete="email" required placeholder="name@example.com"></label><label>密碼<input id="password" type="password" minlength="8" required placeholder="至少 8 個字元"></label><button class="primary" id="authSubmit">登入 ITO OS</button></form>
 <p id="authMessage" class="notice">正在載入登入服務…</p><p class="secure-note">◇ Supabase Auth · Row Level Security</p>
 </section>
