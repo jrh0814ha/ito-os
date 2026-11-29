@@ -515,3 +515,22 @@ button{touch-action:manipulation}
 .page-dots{padding-bottom:12px}
 .dock{margin-top:18px;margin-bottom:5px}
 @media(max-height:780px){.home-widgets{margin-bottom:13px}.app-pages{margin-bottom:6px}.page-dots{padding-bottom:10px}.dock{margin-top:14px}}
+
+.home-widgets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:none;margin:0 1px 20px}
+.home-widget{height:94px;padding:11px 12px;border-radius:16px}
+.agenda-widget{background:linear-gradient(145deg,#382f35,#242127)}
+.widget-date{font-size:31px}
+.widget-agenda-date,.widget-music-artist{display:block;max-width:calc(100% - 58px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:8px "DM Mono";letter-spacing:.04em;color:#b8a4a0;margin-top:2px}
+.widget-title{font-size:11px;line-height:1.4}
+.listening-widget{background:linear-gradient(145deg,#403239,#242128)}
+.widget-disc{width:35px;height:35px}
+.note-widget{grid-column:1/-1;height:70px;justify-content:center;gap:4px;padding:10px 13px 10px 15px;background:linear-gradient(110deg,#30282f,#242127)}
+.note-widget .widget-kicker{font-size:8px}
+.note-widget .widget-title{margin:0;max-width:calc(100% - 35px);font-size:11px}
+.widget-note-copy{max-width:calc(100% - 35px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aa9da0;font-size:9px}
+.note-widget-mark{position:absolute;right:15px;top:22px;color:#c6aa9a}
+.note-widget-mark svg{width:19px;height:19px;stroke-width:1.5}
+.app-pages{margin-bottom:16px}
+.page-dots{padding-bottom:13px}
+.dock{margin-top:22px;margin-bottom:5px}
+@media(max-height:780px){.home-widgets{gap:7px;margin-bottom:14px}.home-widget{height:82px;padding:9px 10px}.note-widget{height:62px}.widget-date{font-size:27px}.app-pages{margin-bottom:12px}.page-dots{padding-bottom:10px}.dock{margin-top:17px}}
