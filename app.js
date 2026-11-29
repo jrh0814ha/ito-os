@@ -103,7 +103,7 @@
       messages:{table:"ito_messages",select:"id,sender_name,recipient_name,content,sent_at",order:"sent_at"},
       journal:{table:"ito_journal",select:"id,title,content,entry_date,mood",order:"entry_date"},
       contacts:{table:"ito_contacts",select:"id,name,relationship",order:"name"},
-      photos:{table:"ito_media",select:"id,caption,taken_at,album,storage_path",order:"taken_at"},
+      photos:{table:"ito_media",select:"id,caption,taken_at,album,storage_path,data_base64,mime_type,file_name",order:"taken_at"},
       work:{table:"ito_records",select:"id,title,content,occurred_at,module",order:"occurred_at"},
       notes:{table:"ito_records",select:"id,title,content,occurred_at,module",order:"occurred_at"},
       health:{table:"ito_records",select:"id,title,content,occurred_at,module",order:"occurred_at"},
@@ -121,6 +121,14 @@
       const {data,error}=await query;
       if(error) throw error;
       if(!data?.length){target.innerHTML='<div class="app-placeholder">目前還沒有紀錄。<br>此 APP 由 ITO OS 系統端維護，這裡只提供檢視。</div>';return;}
+      if(key==="photos") {
+        target.innerHTML=data.map(row=>{
+          const title=row.caption||row.file_name||row.album||"未命名圖片";
+          const image=row.data_base64&&row.mime_type?'<img class="media-thumb" src="data:'+escapeHtml(row.mime_type)+';base64,'+row.data_base64+'" alt="'+escapeHtml(title)+'">':'<div class="media-placeholder">▧</div>';
+          return '<article class="media-card">'+image+'<strong>'+escapeHtml(title)+'</strong></article>';
+        }).join("");
+        return;
+      }
       target.innerHTML=data.map(row=>{
         const title=row.title||row.name||row.caption||row.sender_name||"未命名紀錄";
         const body=row.body||row.content||row.relationship||row.album||"";
