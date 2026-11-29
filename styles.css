@@ -575,3 +575,11 @@ button{touch-action:manipulation}
 .timeline-track{display:flex;flex-direction:column;gap:0}
 .timeline-event{min-width:0}
 .timeline-copy{min-width:0;overflow-wrap:anywhere}
+
+/* Data-driven Thread details and work activity */
+.thread-dynamic-list{display:grid;gap:10px;margin-top:14px}
+.thread-detail-item,.work-activity{padding:12px 13px;border:1px solid rgba(190,158,151,.18);border-radius:12px;background:rgba(255,255,255,.025);min-width:0}
+.thread-detail-item small,.work-activity small{display:block;margin-bottom:6px;color:#b79a90;font:9px "DM Mono";letter-spacing:.04em}
+.thread-detail-item strong,.work-activity strong{display:block;color:#eee4e3;font-size:12px;font-weight:600}
+.thread-detail-item p,.work-activity p{margin:6px 0 0;color:#b8abad;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+.work-activity-list{display:grid;gap:9px;margin:0 0 18px}
