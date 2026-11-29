@@ -427,3 +427,30 @@ button{touch-action:manipulation}
 .brightness-control svg{width:17px;height:17px;flex:none}
 .brightness-control input{width:100%;accent-color:#c5a293;cursor:pointer}
 .brightness-panel>p{font-size:10px;color:#a99b9e;margin:0}
+
+
+/* Thread explorer: clear, clickable relationship map instead of decorative placeholder */
+.thread-map{height:238px;position:relative;overflow:hidden;margin:14px 0 13px;border:1px solid #51464b;border-radius:18px;background:radial-gradient(ellipse at 50% 48%,#3b3038 0%,#29242b 52%,#211f25 100%)}
+.thread-links{position:absolute;inset:0;width:100%;height:100%;stroke:#9b817e;stroke-width:1.15;fill:none;opacity:.8}
+.thread-node{position:absolute;z-index:2;display:grid;place-items:center;border:1px solid #8e7776;border-radius:50%;background:linear-gradient(145deg,#40343d,#2a252c);color:#e7d8d0;font:11px "Noto Sans TC",sans-serif;box-shadow:0 5px 15px #0004;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.thread-node:hover{transform:scale(1.05);border-color:#d4b5a4}
+.thread-node.selected{background:linear-gradient(145deg,#84676a,#55434c);border-color:#d1b0a0;color:#fff4ec;box-shadow:0 0 0 4px #c5a29320,0 7px 20px #0005}
+.thread-map .node-center{width:62px;height:62px;left:calc(50% - 31px);top:calc(50% - 31px);font:12px "DM Mono"}
+.thread-map .node-one,.thread-map .node-two,.thread-map .node-three,.thread-map .node-four,.thread-map .node-five{width:48px;height:48px}
+.thread-map .node-one{left:calc(22.5% - 24px);top:calc(25% - 24px)}
+.thread-map .node-two{left:calc(77.5% - 24px);top:calc(25% - 24px)}
+.thread-map .node-three{left:calc(22.5% - 24px);top:calc(75% - 24px)}
+.thread-map .node-four{left:calc(77.5% - 24px);top:calc(75% - 24px)}
+.thread-map .node-five{left:calc(50% - 24px);top:calc(10% - 24px)}
+.thread-detail{padding:15px 16px;border:1px solid #55474d;border-radius:14px;background:linear-gradient(135deg,#30282f,#242127);margin-bottom:13px}
+.thread-detail>span{font:8px "DM Mono";letter-spacing:.14em;color:#b99b91}
+.thread-detail h4{font-size:15px;font-weight:550;margin:7px 0}
+.thread-detail p{font-size:11px;line-height:1.8;color:#c0b2b1;margin:0}
+.thread-records{display:flex;flex-direction:column;gap:7px}
+.thread-record{display:grid;grid-template-columns:1fr auto;gap:5px 12px;text-align:left;padding:12px 13px;border:1px solid #494047;border-radius:12px;background:#252228;color:#e8ded9}
+.thread-record small{grid-column:1/-1;font:8px "DM Mono";letter-spacing:.08em;color:#b4968c}
+.thread-record strong{font-size:12px;font-weight:550}
+.thread-record span{font-size:9px;color:#ad9690;align-self:center}
+.phone-topbar{gap:8px}
+.phone-topbar #phoneDate{flex:1;min-width:0}
+.phone-topbar .icon-button{width:30px;height:30px}
