@@ -350,3 +350,46 @@ body:has(#appView:not(.hidden))>.shell>.status{display:none}
 .dock .app-icon{min-width:0;width:100%;gap:4px}
 .dock .app-glyph{width:39px;height:39px}
 @media(max-height:780px){.dock{padding:6px 5px}.dock .app-glyph{width:35px;height:35px}}
+
+
+/* iOS-like Spotlight search and tactile app controls */
+.search-overlay{position:absolute;z-index:30;inset:0;border-radius:34px;padding:24px 19px 22px;background:rgba(22,20,24,.96);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);display:flex;flex-direction:column;gap:16px;overflow:auto;animation:spotlight-in .22s ease-out}
+.search-overlay.hidden{display:none}
+@keyframes spotlight-in{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+.search-overlay-head{display:flex;align-items:center;justify-content:space-between;color:#bba49c;font:10px "DM Mono";letter-spacing:.2em}
+.search-overlay-head button{width:31px;height:31px;border-radius:50%;border:1px solid #51464b;background:#302a30;color:#e5d8d1}
+.system-search{display:flex;align-items:center;gap:10px;padding:13px 14px;border:1px solid #66545a;border-radius:14px;background:#302a31;color:#d9c5ba}
+.system-search svg{width:17px;height:17px}
+.system-search input{width:100%;border:0;outline:0;background:transparent;color:#f1e9e4;font:13px "Noto Sans TC",sans-serif}
+.system-search input::placeholder{color:#9d9094}
+.search-suggestions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.search-suggestions>span{width:100%;font:9px "DM Mono";letter-spacing:.12em;color:#998a8f;margin-bottom:2px}
+.search-suggestions button{padding:6px 10px;border-radius:20px;border:1px solid #4c4148;background:#2b262d;color:#c9b9b4;font-size:10px}
+.system-search-results{display:flex;flex-direction:column;gap:2px;overflow:auto}
+.system-search-results>p{font-size:11px;color:#a99b9e;padding:12px 2px}
+.system-result{display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px 10px;border:0;border-bottom:1px solid #ffffff12;background:transparent;color:#eee5e0}
+.system-result small{font:9px "DM Mono";color:#b4968d}
+.system-result strong{font-size:12px;font-weight:550}
+.system-result p{font-size:10px;color:#b5a9aa;line-height:1.6;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home-screen{touch-action:pan-y}
+.app-pages{touch-action:pan-y}
+.calendar-month-head{display:flex;align-items:center;justify-content:space-between}
+.calendar-month-head button{width:30px;height:30px;border:1px solid #55474d;border-radius:9px;background:#302a30;color:#e7d8d0;font-size:20px;line-height:1}
+.calendar-month-head strong{font:12px "DM Mono";letter-spacing:.13em;color:#e8d9d1}
+.calendar-month-head strong small{font-size:10px;color:#a9999a}
+.calendar-days .calendar-day{height:35px;width:100%;position:relative;border:0;border-radius:50%;background:transparent;color:#d7cbc7;font:11px "DM Mono";display:grid;place-items:center}
+.calendar-days .calendar-day.selected{background:#9a7973;color:#fff}
+.calendar-days .calendar-day i{position:absolute;width:4px;height:4px;border-radius:50%;background:#d7ad96;bottom:4px}
+.calendar-days .calendar-day.selected i{background:#fff}
+.calendar-days .empty{height:35px}
+.calendar-selected{margin-top:12px;padding:13px 14px;border:1px solid #51464b;border-radius:13px;background:#29242b}
+.calendar-selected>span{font:8px "DM Mono";letter-spacing:.15em;color:#b69a90}
+.calendar-selected h4{font:14px "DM Mono";margin:6px 0;color:#f0e6e0}
+.calendar-selected p{font-size:10px;line-height:1.7;color:#b6a9aa;margin:0}
+.social-actions span{cursor:pointer;user-select:none}
+.social-actions .liked{color:#d69a9b}
+.music-controls button{cursor:pointer}
+.dock{grid-template-columns:repeat(4,minmax(0,1fr))}
+#appView{position:relative;overflow:hidden;touch-action:pan-y}
+.app-window-content button,.app-window-content input{touch-action:manipulation}
+button{touch-action:manipulation}
