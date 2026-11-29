@@ -22,3 +22,44 @@
 @media(max-width:380px){.app-glyph{width:52px;height:52px;border-radius:16px}.phone{padding-left:13px;padding-right:13px}}
 
 .media-card{display:inline-flex;vertical-align:top;flex-direction:column;gap:8px;width:calc(50% - 8px);margin:4px;border:1px solid #34434d;border-radius:14px;padding:8px;color:#dce5e9;font-size:12px}.media-thumb,.media-placeholder{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;background:#1d2a34}.media-placeholder{display:grid;place-items:center;color:#9aabb5;font-size:30px}
+
+
+/* ITO OS 0.4 · editorial personal-device layer */
+.app-pages{min-height:420px}
+.app-page{grid-template-rows:repeat(4,minmax(76px,1fr));gap:5px 5px;padding:4px 0}
+.app-glyph{width:52px;height:52px;border-radius:17px;font-size:24px}
+.glyph-social{background:linear-gradient(145deg,#9c7770,#62464a)}.glyph-wallet{background:linear-gradient(145deg,#9d916b,#62563d)}.glyph-phone{background:linear-gradient(145deg,#718b8b,#405c5d)}.glyph-music{background:linear-gradient(145deg,#88759d,#514767)}.glyph-search{background:linear-gradient(145deg,#788b9a,#465a68)}.glyph-thread{background:linear-gradient(145deg,#a07c82,#604750)}
+.app-window-content{padding-top:13px}
+.app-intro{padding:8px 3px 17px;border-bottom:1px solid #2b3741;margin-bottom:6px}
+.app-intro h3{font-size:23px;font-weight:600;margin:5px 0;color:#edf2f3;letter-spacing:-.03em}
+.app-intro>p:last-child{font-size:12px;line-height:1.7;color:#9aabb4;margin:5px 0 0}
+.record-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#8799a3;font:10px 'DM Mono',monospace}
+.record-tag{padding:3px 7px;border:1px solid #3b4a54;border-radius:30px;color:#b5c4cb;font:9px 'Noto Sans TC',sans-serif}
+.app-data-row{padding:14px 3px 15px;border-bottom:1px solid #2a3640}
+.app-data-row strong{font-size:14px;line-height:1.5}
+.app-data-row p{font-size:12px;line-height:1.85;color:#adbbc2;margin:7px 0 0;white-space:normal}
+.subtle{font-size:11px;line-height:1.8;color:#82939e;margin:12px 3px}
+.album-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:14px 0}
+.album-tile{height:142px;border-radius:15px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;border:1px solid #ffffff18}
+.album-tile:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent,#101820dd)}
+.album-tile>*{z-index:1}
+.album-tile span{font:10px 'DM Mono';margin-bottom:auto;color:#e2e9eb}
+.album-tile strong{font-size:13px;color:#f0f3f3}.album-tile small{font-size:10px;color:#c1ccd1;margin-top:4px}
+.album-night{background:radial-gradient(ellipse at 70% 20%,#87929c,#293845 55%,#121c25)}
+.album-desk{background:radial-gradient(ellipse at 35% 25%,#bba17e,#685644 55%,#24252a)}
+.album-city{background:linear-gradient(145deg,#8a8881,#465965 50%,#202e38)}
+.album-object{background:radial-gradient(ellipse at 65% 30%,#b18b83,#634d53 50%,#25232b)}
+.photo-record{min-width:0;display:flex;flex-direction:column;gap:7px;padding:7px;border:1px solid #35434d;border-radius:13px;font-size:11px;color:#dce5e9}
+.photo-record img,.photo-empty{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#1c2933}
+.photo-empty{display:grid;place-items:center;font-size:28px;color:#8799a3}
+.remote-photos{margin-top:15px}
+.search-input{width:100%;padding:13px 14px;background:#111b24;border:1px solid #40505a;border-radius:13px;color:#e8eef0;outline:none;font-size:13px;margin:13px 0}
+.search-input:focus{border-color:#9aaeb8}
+.settings-card{padding:20px;border:1px solid #3a4953;border-radius:18px;background:linear-gradient(145deg,#202f3a,#131c25)}
+.settings-card h3{font-size:20px;margin:7px 0 18px}.settings-card>p:not(.eyebrow){font-size:12px;color:#b5c2c9;line-height:1.8;border-bottom:1px solid #ffffff12;padding:8px 0;margin:0}
+.music-cover{height:210px;border-radius:18px;background:linear-gradient(145deg,#514d61,#232b3b 60%,#111922);padding:17px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:17px}
+.music-cover>span{position:absolute;top:15px;left:16px;font:9px 'DM Mono';letter-spacing:.12em;color:#c5c5ce}
+.music-cover strong{font-size:20px;z-index:1}.music-cover small{font-size:10px;color:#bdc3cd;margin-top:5px;z-index:1}
+.vinyl{position:absolute;width:148px;height:148px;border-radius:50%;right:20px;top:23px;background:repeating-radial-gradient(circle,#171b24 0 3px,#313747 4px 5px);box-shadow:0 6px 25px #0008}
+.vinyl:after{content:"";position:absolute;width:37px;height:37px;border-radius:50%;background:#9b858e;left:55px;top:55px;border:5px solid #252a35}
+@media(max-height:780px){.phone{height:calc(100dvh - 75px);min-height:650px}.home-greeting{padding-top:15px;padding-bottom:12px}.app-pages{min-height:390px}.app-glyph{width:46px;height:46px;border-radius:15px}.app-icon{gap:5px;font-size:10px}}
