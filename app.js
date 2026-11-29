@@ -94,7 +94,7 @@
     ["11/12","朋友晚餐","和朋友聊工作、書和生活近況。","生活補完"],
     ["11/05","夜間散步","沿河岸走了一段路，沒有戴耳機。","生活補完"]
   ];
-  function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function renderLucide(){ if(window.lucide && typeof window.lucide.createIcons === "function"){ window.lucide.createIcons({attrs:{"stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round"}}); } }\n  function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function updateClock(){
     const n=new Date(), t=n.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false}), d=n.toLocaleDateString("zh-TW",{month:"long",day:"numeric",weekday:"long"});
     $("clock").innerHTML=t+" <small>"+d+"</small>"; $("homeClock").textContent=t; $("homeDay").textContent=d; $("phoneDate").textContent=d;
@@ -159,7 +159,7 @@
     $("signout").addEventListener("click",async()=>{await supabase.auth.signOut();await enterApp(null);});
   }
   async function init(){
-    updateClock();setInterval(updateClock,15000);bind();authMode("signin");
+    updateClock();setInterval(updateClock,15000);bind();renderLucide();authMode("signin");
     if(!configured){showView("auth");notice("尚未設定 Supabase 連線，請檢查 config.js。");return;}
     if(!window.supabase?.createClient){showView("auth");notice("Supabase SDK 載入失敗，請檢查網路連線。");return;}
     supabase=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_PUBLISHABLE_KEY);showView("auth");notice("正在確認登入狀態…");
