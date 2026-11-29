@@ -72,9 +72,16 @@
   async function enterApp(session) {
     currentSession=session; if(!session){showView("auth");$("userEmail").textContent="";$("eventList").innerHTML="";return;}
     showView("app"); $("userEmail").textContent=session.user.email||"";
-    const {error:profileError}=await supabase.from("ito_profiles").upsert({owner_id:session.user.id,display_name:"ITO"},{onConflict:"owner_id",ignoreDuplicates:true});
-    if(profileError) message("appMessage","建立角色資料失敗："+profileError.message);
-    await loadEvents();
+    try {
+      const {error:profileError}=await supabase.from("ito_profiles").upsert(
+        {owner_id:session.user.id,display_name:"ITO"},
+        {onConflict:"owner_id",ignoreDuplicates:true}
+      );
+      if(profileError) message("appMessage","建立角色資料失敗："+profileError.message);
+      await loadEvents();
+    } catch (error) {
+      message("appMessage","載入資料失敗："+(error?.message || "請重新整理頁面"));
+    }
   }
   async function addEvent(e) {
     e.preventDefault(); if(busy||!currentSession)return;
@@ -105,7 +112,15 @@
     // Show a usable screen immediately; session restoration must never leave a blank page.
     showView("auth");
     message("authMessage","正在確認登入狀態…");
-    supabase.auth.onAuthStateChange((_event,session)=>{ enterApp(session); });
+    // Do not run database requests inside Supabase's auth callback lock.
+    supabase.auth.onAuthStateChange((_event, session) => {
+      queueMicrotask(() => {
+        enterApp(session).catch(error => {
+          showView("auth");
+          message("authMessage", "登入後初始化失敗：" + (error?.message || "請重新整理頁面"));
+        });
+      });
+    });
     try {
       const {data,error}=await supabase.auth.getSession();
       if(error) message("authMessage","登入狀態讀取失敗："+error.message);
