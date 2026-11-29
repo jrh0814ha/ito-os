@@ -228,7 +228,7 @@
     if(key==="wallet"){const amount=Number(r.amount||0);const sign=r.transaction_type==="expense"?"−":r.transaction_type==="income"?"+":"";return '<article><div class="ledger-icon">'+(r.transaction_type==="income"?"＋":r.transaction_type==="expense"?"－":"↔")+'</div><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.date)+' · '+esc(r.category||"")+'</small></div><b>'+sign+esc(r.currency||"TWD")+' '+amount.toLocaleString("zh-TW")+'</b></article>';}
     if(key==="phone")return '<article><div class="call-symbol">'+(r.direction==="missed"?"!":r.direction==="incoming"?"↙":"↗")+'</div><div><strong>'+esc(r.title)+'</strong><small>'+esc(r.date)+' · '+esc(r.direction==="missed"?"未接":r.direction==="incoming"?"來電":"撥出")+'</small></div><span>'+Math.floor((r.duration_seconds||0)/60)+' 分</span></article>';
     if(key==="notes")return '<article><span>'+esc(r.date)+'</span><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p></article>';
-    if(key==="collection")return '<article class="collection-item"><div><small>'+esc(r.category||"")+'</small><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p></div></article>';
+    if(key==="collection")return '<article class="collection-item collection-item-remote"><div><small>'+esc(r.category||"")+'</small><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p></div></article>';
     return card(r);
   }
   async function loadRemote(key,target){
@@ -266,7 +266,7 @@
       });
       if(key==="calendar"){data.calendar=remote.map(r=>{const d=new Date(r.rawDate);return {...r,date:String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")+" · "+d.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false})};});renderCalendar(target);return;}
       if(key==="music"){data.music=remote;musicIndex=0;renderMusic(target);return;}
-      if(key==="timeline"||key==="thread"){target.insertAdjacentHTML("beforeend",'<div class="record-list">'+remote.map(card).join("")+'</div>');target.querySelector(".empty-state")?.remove();return;}
+      if(key==="timeline"){const html=remote.map(r=>{const d=r.rawDate?new Date(r.rawDate):null;const stamp=d&&!Number.isNaN(d.getTime())?d.toLocaleDateString("zh-TW",{month:"2-digit",day:"2-digit"}):esc(r.date||"");return '<article class="timeline-event"><time class="timeline-date">'+stamp+'</time><span class="timeline-pin"></span><div class="timeline-copy"><span>'+esc(canon[r.canon_status]||r.tag||"EVENT")+'</span><h4>'+esc(r.title)+'</h4><p>'+esc(r.body||"")+(r.location_label?" · "+esc(r.location_label):"")+'</p></div></article>';}).join("");target.insertAdjacentHTML("beforeend",'<div class="timeline-track">'+html+'</div>');target.querySelector(".empty-state")?.remove();return;}if(key==="thread"){target.insertAdjacentHTML("beforeend",'<div class="record-list">'+remote.map(card).join("")+'</div>');target.querySelector(".empty-state")?.remove();return;}
       const list=target.querySelector(".record-list,.chat-list,.contact-list,.social-feed,.project-board,.wallet-ledger,.call-list,.collection-shelf,.note-paper");
       const markup=remote.map(r=>renderRemoteItem(key,r)).join("");
       if(list){list.insertAdjacentHTML("beforeend",markup);target.querySelector(".empty-state")?.remove();}
