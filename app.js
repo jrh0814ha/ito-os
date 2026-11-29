@@ -13,7 +13,7 @@
   const canon = {established_canon:"既定設定",confirmed_in_chat:"共同經歷",fictional_extension:"生活補完",draft:"草稿"};
   const data = {messages:[],contacts:[],social:[],journal:[],calendar:[],work:[],notes:[],health:[],collection:[],places:[],wallet:[],phone:[],music:[],thread:[]};
   const timeline = [];
-  const apiTables=new Set(["ito_contacts","ito_events","ito_messages","ito_journal","ito_media","ito_records","ito_projects","ito_notes","ito_social_posts","ito_transactions","ito_call_logs","ito_playlists","ito_tracks","ito_collections","ito_places","ito_health_logs","ito_relationships"]);
+  const apiTables=new Set(["ito_contacts","ito_events","ito_messages","ito_journal","ito_media","ito_records","ito_projects","ito_notes","ito_social_posts","ito_transactions","ito_call_logs","ito_playlists","ito_tracks","ito_collections","ito_places","ito_health_logs","ito_relationships","ito_sync_logs"]);
   function attachDataApi(){
     window.itoApi=Object.freeze({
       async list(table,{orderBy="created_at",ascending=false,limit=50,filters={}}={}){
@@ -44,6 +44,17 @@
         if(!currentSession?.user?.id)throw new Error("Sign in required");
         const {error}=await supabase.from(table).delete().eq("id",id).eq("owner_id",currentSession.user.id);
         if(error)throw error;return true;
+      },
+      async recordSyncItem({sourceKey,contentHash,itemType,targetTable=null,targetId=null,status="written",summary="",metadata={}}={}){
+        if(!currentSession?.user?.id)throw new Error("Sign in required");
+        if(!sourceKey||!contentHash||!itemType)throw new Error("sourceKey, contentHash and itemType are required");
+        const row={owner_id:currentSession.user.id,source_key:sourceKey,content_hash:contentHash,item_type:itemType,target_table:targetTable,target_id:targetId,sync_status:status,summary,metadata};
+        const {data,error}=await supabase.from("ito_sync_logs").upsert(row,{onConflict:"owner_id,content_hash",ignoreDuplicates:true}).select().maybeSingle();
+        if(error)throw error;
+        if(data)return {inserted:true,record:data};
+        const {data:existing,error:readError}=await supabase.from("ito_sync_logs").select("*").eq("owner_id",currentSession.user.id).eq("content_hash",contentHash).maybeSingle();
+        if(readError)throw readError;
+        return {inserted:false,duplicate:true,record:existing};
       },
       async saveGeneratedImage({base64,mimeType="image/png",fileName,album="ITO / Generated",caption="",takenAt=new Date().toISOString()}={}){
         if(!currentSession?.user?.id)throw new Error("Sign in required");
