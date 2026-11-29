@@ -265,6 +265,14 @@
         return {id:r.id,date:dateText(date),rawDate:date,title,body,tag:r.canon_status||r.status||r.category||r.event_type||r.source||"" ,...r};
       });
       if(key==="calendar"){data.calendar=remote.map(r=>{const d=new Date(r.rawDate);return {...r,date:String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")+" · "+d.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false})};});renderCalendar(target);return;}
+      if(key==="work"){
+        data.work=remote;
+        const {data:activity,error:activityError}=await supabase.from("ito_events").select("id,title,body,event_type,occurred_at,canon_status").in("event_type",["project_update","project_maintenance","design_decision","system_constraint"]).order("occurred_at",{ascending:false}).limit(12);
+        if(!activityError&&activity?.length){
+          const section='<h4 class="section-kicker">RECENT WORK / DECISIONS</h4><div class="work-activity-list">'+activity.map(r=>'<article class="work-activity"><small>'+esc(dateText(r.occurred_at))+' · '+esc(r.event_type)+'</small><strong>'+esc(r.title)+'</strong><p>'+esc(r.body||'')+'</p></article>').join('')+'</div>';
+          target.insertAdjacentHTML("beforeend",section);
+        }
+      }
       if(key==="music"){data.music=remote;musicIndex=0;renderMusic(target);return;}
       if(key==="timeline"){const html=remote.map(r=>{const d=r.rawDate?new Date(r.rawDate):null;const stamp=d&&!Number.isNaN(d.getTime())?d.toLocaleDateString("zh-TW",{month:"2-digit",day:"2-digit"}):esc(r.date||"");return '<article class="timeline-event"><time class="timeline-date">'+stamp+'</time><span class="timeline-pin"></span><div class="timeline-copy"><span>'+esc(canon[r.canon_status]||r.tag||"EVENT")+'</span><h4>'+esc(r.title)+'</h4><p>'+esc(r.body||"")+(r.location_label?" · "+esc(r.location_label):"")+'</p></div></article>';}).join("");target.insertAdjacentHTML("beforeend",'<div class="timeline-track">'+html+'</div>');target.querySelector(".empty-state")?.remove();return;}if(key==="thread"){target.insertAdjacentHTML("beforeend",'<div class="record-list">'+remote.map(card).join("")+'</div>');target.querySelector(".empty-state")?.remove();return;}
       const list=target.querySelector(".record-list,.chat-list,.contact-list,.social-feed,.project-board,.wallet-ledger,.call-list,.collection-shelf,.note-paper");
@@ -277,6 +285,28 @@
     if(!supabase||!currentSession){showEmptyState(target,"尚未連接資料庫。");return;}try{const {data:rows,error}=await supabase.from("ito_media").select("id,caption,taken_at,album,data_base64,mime_type,file_name").order("taken_at",{ascending:false}).limit(30);if(error||!rows?.length)return;
       const html=rows.map(r=>'<div class="photo-record">'+(r.data_base64&&r.mime_type?'<img src="data:'+esc(r.mime_type)+';base64,'+r.data_base64+'" alt="">':'<div class="photo-empty">▧</div>')+'<strong>'+esc(r.caption||r.file_name||r.album||"未命名")+'</strong></div>').join("");target.insertAdjacentHTML("beforeend",'<div class="album-grid remote-photos">'+html+'</div>');target.querySelector(".empty-state")?.remove();
     }catch(e){console.warn("photos",e);}
+  }
+  async function loadThreadNode(nodeKey){
+    const target=$("threadDetail");if(!target||!supabase||!currentSession)return;
+    const configs={
+      ito:{label:"ROOT / ITO",title:"生活的中心",desc:"從人物、工作、事件到私人想法，沿著實際資料探索。",tables:[]},
+      people:{label:"PEOPLE / CONNECTIONS",title:"人物與關係",desc:"聯絡人與彼此之間的關係。",tables:[["ito_contacts","created_at"],["ito_relationships","created_at"]]},
+      events:{label:"EVENTS / HISTORY",title:"事件與共同經歷",desc:"已記錄的事件、參與者與發生脈絡。",tables:[["ito_events","occurred_at"]]},
+      world:{label:"WORLD / CANON",title:"世界觀設定",desc:"依資料來源與設定狀態查看世界內容。",tables:[["ito_events","occurred_at"],["ito_contacts","created_at"],["ito_places","visited_at"]]},
+      life:{label:"DAILY / ROUTINE",title:"生活與足跡",desc:"地點、朋友圈、收藏與日常紀錄。",tables:[["ito_places","visited_at"],["ito_social_posts","posted_at"],["ito_collections","created_at"],["ito_transactions","occurred_at"]]},
+      thoughts:{label:"PRIVATE / INNER VOICE",title:"私人想法",desc:"日記與備忘錄中的私人紀錄。",tables:[["ito_journal","entry_date"],["ito_notes","updated_at"]]}
+    };
+    const cfg=configs[nodeKey]||configs.ito;
+    target.innerHTML="<span>"+cfg.label+"</span><h4>"+cfg.title+"</h4><p>"+cfg.desc+"</p><div class='thread-dynamic-list'><span class='subtle'>正在整理關聯資料…</span></div>";
+    if(!cfg.tables.length)return;
+    const results=await Promise.all(cfg.tables.map(async ([table,order])=>{
+      const {data,error}=await supabase.from(table).select("*").order(order,{ascending:false,nullsFirst:false}).limit(12);
+      if(error){console.warn("thread node",table,error);return [];}
+      return (data||[]).map(r=>({table,title:r.title||r.name||r.relationship_type||r.metric||"未命名",body:r.body||r.description||r.content||r.note||r.relationship||r.profile?.summary||"",date:r.occurred_at||r.entry_date||r.visited_at||r.posted_at||r.created_at||r.updated_at||"",tag:r.canon_status||r.category||r.event_type||r.relationship_type||""}));
+    }));
+    const items=results.flat().sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,18);
+    const list=target.querySelector(".thread-dynamic-list");
+    list.innerHTML=items.length?items.map(r=>"<article class='thread-detail-item'><small>"+esc(r.date?new Date(r.date).toLocaleDateString("zh-TW"):"")+" · "+esc(r.tag)+"</small><strong>"+esc(r.title)+"</strong><p>"+esc(r.body)+"</p></article>").join(""):"<p class='subtle'>這個分類目前還沒有相關紀錄。</p>";
   }
   function bind(){
     document.querySelectorAll("[data-app]").forEach(b=>b.addEventListener("click",()=>openApp(b.dataset.app)));
@@ -305,8 +335,7 @@
       if(e.target.closest("#clearAppDate")){const f=$("appDateFilter");if(f)f.value="";filterByDate("");return;}
       const threadNode=e.target.closest("[data-thread-node]");
       if(threadNode){
-        const info={ito:["ROOT / ITO","生活的中心","工作、朋友、日常與私人想法都從這裡延伸。"],people:["PEOPLE / CONNECTIONS","重要的人","阿澤、知夏，以及在共同經歷中逐漸建立的關係。"],events:["EVENTS / HISTORY","發生過的事","把事件依時間整理，連回當時參與的人與留下的紀錄。"],world:["WORLD / CANON","世界觀設定","既定設定、共同經歷、生活補完與草稿各自分層，不互相覆蓋。"],life:["DAILY / ROUTINE","自己的日常","工作、散步、閱讀、消費與那些沒有特別原因的小事。"],thoughts:["PRIVATE / INNER VOICE","私人想法","日記、未寄出的訊息，以及不一定會說出口的念頭。"]};
-        const v=info[threadNode.dataset.threadNode];document.querySelectorAll("[data-thread-node]").forEach(n=>n.classList.toggle("selected",n===threadNode));$("threadDetail").innerHTML="<span>"+v[0]+"</span><h4>"+v[1]+"</h4><p>"+v[2]+"</p>";return;
+        document.querySelectorAll("[data-thread-node]").forEach(n=>n.classList.toggle("selected",n===threadNode));loadThreadNode(threadNode.dataset.threadNode);return;
       }
       const threadRecord=e.target.closest("[data-thread-record]");
       if(threadRecord){const r=data.thread[Number(threadRecord.dataset.threadRecord)];$("threadDetail").innerHTML="<span>"+esc(r.date)+" · "+esc(r.tag)+"</span><h4>"+esc(r.title)+"</h4><p>"+esc(r.body)+"</p>";document.querySelectorAll("[data-thread-node]").forEach(n=>n.classList.remove("selected"));return;}
