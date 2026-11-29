@@ -355,18 +355,4 @@
       if(threadNode){
         document.querySelectorAll("[data-thread-node]").forEach(n=>n.classList.toggle("selected",n===threadNode));loadThreadNode(threadNode.dataset.threadNode);return;
       }
-      const threadRecord=e.target.closest("[data-thread-record]");
-      if(threadRecord){const r=data.thread[Number(threadRecord.dataset.threadRecord)];$("threadDetail").innerHTML="<span>"+esc(r.date)+" · "+esc(r.tag)+"</span><h4>"+esc(r.title)+"</h4><p>"+esc(r.body)+"</p>";document.querySelectorAll("[data-thread-node]").forEach(n=>n.classList.remove("selected"));return;}
-
-    });
-    $("signout").addEventListener("click",async()=>{await supabase.auth.signOut();await enterApp(null);});
-  }
-    async function init(){
-    updateClock();setInterval(updateClock,15000);bind();renderLucide();new MutationObserver(()=>{if(!$("appWindow").classList.contains("hidden"))setupDateSearch();}).observe($("appWindowContent"),{childList:true});try{setScreenBrightness(localStorage.getItem("ito-os:brightness")||100);}catch(e){setScreenBrightness(100);}authMode("signin");
-    if(!configured){showView("auth");notice("尚未設定 Supabase 連線，請檢查 config.js。");return;}
-    if(!window.supabase?.createClient){showView("auth");notice("Supabase SDK 載入失敗，請檢查網路連線。");return;}
-    supabase=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_PUBLISHABLE_KEY);attachDataApi();showView("auth");notice("正在確認登入狀態…");
-    try{const {data,error}=await supabase.auth.getSession();if(error)notice("登入狀態讀取失敗："+error.message);await enterApp(data?.session||null);}catch(e){showView("auth");notice("連線初始化失敗："+(e?.message||"請重新整理頁面"));}
-  }
-  document.addEventListener("DOMContentLoaded",init);
-})();
+;
