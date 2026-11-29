@@ -86,7 +86,7 @@
   }
   function escapeHtml(value) { return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   async function enterApp(session) {
-    currentSession=session; if(!session){showView("auth");$("userEmail").textContent="";$("eventList").innerHTML="";return;}
+    currentSession=session; if(!session){showView("auth");$("userEmail").textContent="";return;}
     showView("app"); $("userEmail").textContent=session.user.email||""; showHome();
 
   }
