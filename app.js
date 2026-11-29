@@ -40,18 +40,32 @@
     setBusy(true);
     message("authMessage", mode === "signup" ? "正在建立帳號…" : "正在登入…");
     try {
-      const result = mode === "signin"
-        ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password });
-      if (result.error) {
-        message("authMessage", result.error.message);
-      } else if (mode === "signup" && !result.data.session) {
-        message("authMessage", "帳號申請已送出。請到信箱完成驗證，再回來登入。");
-      } else {
-        message("authMessage", mode === "signup" ? "帳號建立成功，正在載入…" : "登入成功，正在載入…");
+      const { data, error } = mode === "signup"
+        ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href.split("#")[0].split("?")[0] } })
+        : await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        message("authMessage", error.message);
+        return;
       }
+      if (mode === "signup") {
+        if (data.session) {
+          message("authMessage", "帳號建立成功，正在載入 ITO OS…");
+          await enterApp(data.session);
+        } else {
+          setAuthMode("signin");
+          message("authMessage", "帳號已建立。請到信箱點確認連結，再回來登入。");
+        }
+        return;
+      }
+      if (!data.session) {
+        message("authMessage", "登入未建立有效 Session。請確認 Email 已完成驗證。");
+        return;
+      }
+      message("authMessage", "登入成功，正在載入 ITO OS…");
+      await enterApp(data.session);
     } catch (error) {
-      message("authMessage", "操作失敗：" + (error?.message || "請稍後重試。"));
+      showView("auth");
+      message("authMessage", "登入／註冊流程發生錯誤：" + (error?.message || "請稍後重試。"));
     } finally {
       setBusy(false);
     }
@@ -105,22 +119,13 @@
     $("authForm").addEventListener("submit",handleAuth); $("composer").addEventListener("submit",addEvent);
     $("toggleComposer").addEventListener("click",()=>$("composer").classList.toggle("hidden"));
     $("cancelComposer").addEventListener("click",()=>$("composer").classList.add("hidden"));
-    $("signout").addEventListener("click",()=>supabase.auth.signOut());
+    $("signout").addEventListener("click",async()=>{ await supabase.auth.signOut(); await enterApp(null); });
     if(!configured){showView("auth");$("authView").innerHTML='<div class="brand-mark">◎</div><p class="eyebrow">CONFIGURATION REQUIRED</p><h1>尚未設定資料庫連線</h1><p class="intro">請複製 config.example.js 為 config.js，填入 Supabase Project URL 與 Publishable Key。</p>';return;}
     if(!window.supabase?.createClient){showView("auth");message("authMessage","Supabase SDK 載入失敗，請檢查網路連線。");return;}
     supabase = window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_PUBLISHABLE_KEY);
     // Show a usable screen immediately; session restoration must never leave a blank page.
     showView("auth");
     message("authMessage","正在確認登入狀態…");
-    // Do not run database requests inside Supabase's auth callback lock.
-    supabase.auth.onAuthStateChange((_event, session) => {
-      queueMicrotask(() => {
-        enterApp(session).catch(error => {
-          showView("auth");
-          message("authMessage", "登入後初始化失敗：" + (error?.message || "請重新整理頁面"));
-        });
-      });
-    });
     try {
       const {data,error}=await supabase.auth.getSession();
       if(error) message("authMessage","登入狀態讀取失敗："+error.message);
