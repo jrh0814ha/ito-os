@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#10151d"><title>ITO OS · Personal Life System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=4">
+<link rel="stylesheet" href="./styles.css?v=5">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js?v=4"></script><script>
 window.addEventListener("error", function(event) {
@@ -34,14 +34,31 @@ window.addEventListener("unhandledrejection", function(event) {
 <form id="authForm"><label>Email<input id="email" type="email" autocomplete="email" required placeholder="name@example.com"></label><label>密碼<input id="password" type="password" minlength="8" required placeholder="至少 8 個字元"></label><button class="primary" id="authSubmit">登入 ITO OS</button></form>
 <p id="authMessage" class="notice">正在載入登入服務…</p><p class="secure-note">◇ Supabase Auth · Row Level Security</p>
 </section>
-<section id="appView" class="device hidden">
-<header class="topbar"><div class="brand-mark">◎</div><div><div class="eyebrow">ITO · PERSONAL DEVICE</div><h1>ITO OS</h1></div><div class="top-spacer"></div><span id="userEmail" class="user-email"></span><button id="signout" class="icon-button" title="登出">↗</button></header>
-<section class="hero"><div class="eyebrow">PERSONAL LOG / <span id="heroDate"></span></div><div id="heroTime" class="hero-time">--:--</div><div id="heroDay" class="hero-date"></div><div class="hero-orbit">◎</div><div class="hero-foot"><span>ITO · PRIVATE LIFE</span><span>CONTINUOUS WORLD</span></div></section>
-<div class="section-head"><span>生活時間線</span><span id="recordCount" class="muted">0 RECORDS</span></div>
-<div class="timeline-toolbar"><span>▦ 最近紀錄</span><span class="muted">READ ONLY</span></div>
-
-<p id="appMessage" class="notice hidden"></p><section id="eventList" class="event-list"></section><div id="emptyState" class="empty hidden"><div>◷</div><p>時間線目前是空的。</p><small>ITO OS 的紀錄由系統端維護。此介面僅供檢視。</small></div>
-<div class="security-foot">◇ 你的資料由登入身份與資料列權限保護</div>
+<section id="appView" class="phone hidden">
+<header class="phone-topbar"><span id="phoneDate"></span><span id="userEmail" class="user-email"></span><button id="signout" class="icon-button" title="登出">↗</button></header>
+<section id="homeScreen" class="home-screen">
+<div class="home-greeting"><p class="eyebrow">ITO · PERSONAL DEVICE</p><h1 id="homeClock">--:--</h1><p id="homeDay"></p></div>
+<div id="appPages" class="app-pages">
+<div class="app-page" data-page="0">
+<button class="app-icon" data-app="calendar"><span class="app-glyph glyph-calendar">31</span><span>行事曆</span></button>
+<button class="app-icon" data-app="messages"><span class="app-glyph glyph-message">✉</span><span>訊息</span></button>
+<button class="app-icon" data-app="journal"><span class="app-glyph glyph-journal">▤</span><span>日記</span></button>
+<button class="app-icon" data-app="photos"><span class="app-glyph glyph-photos">▧</span><span>相簿</span></button>
+<button class="app-icon" data-app="contacts"><span class="app-glyph glyph-contacts">♙</span><span>聯絡人</span></button>
+<button class="app-icon" data-app="timeline"><span class="app-glyph glyph-timeline">◷</span><span>生活時間線</span></button>
+</div>
+<div class="app-page" data-page="1">
+<button class="app-icon" data-app="work"><span class="app-glyph glyph-work">▦</span><span>工作</span></button>
+<button class="app-icon" data-app="notes"><span class="app-glyph glyph-notes">✎</span><span>備忘錄</span></button>
+<button class="app-icon" data-app="health"><span class="app-glyph glyph-health">＋</span><span>健康</span></button>
+<button class="app-icon" data-app="collection"><span class="app-glyph glyph-collection">◇</span><span>收藏</span></button>
+<button class="app-icon" data-app="places"><span class="app-glyph glyph-places">⌖</span><span>足跡</span></button>
+<button class="app-icon" data-app="settings"><span class="app-glyph glyph-settings">⚙</span><span>設定</span></button>
+</div></div>
+<div class="page-dots"><span class="active"></span><span></span></div>
+<div class="dock"><button class="app-icon" data-app="messages"><span class="app-glyph glyph-message">✉</span><span>訊息</span></button><button class="app-icon" data-app="photos"><span class="app-glyph glyph-photos">▧</span><span>相簿</span></button><button class="app-icon" data-app="timeline"><span class="app-glyph glyph-timeline">◷</span><span>時間線</span></button></div>
+</section>
+<section id="appWindow" class="app-window hidden"><header class="app-window-header"><button id="backHome" class="back-button">‹ 桌面</button><div><p class="eyebrow">ITO APPLICATION</p><h2 id="appWindowTitle">APP</h2></div></header><div id="appWindowContent" class="app-window-content"></div></section>
 </section>
 <footer><span>ITO OS · BUILD 0.3.0</span><span>PRIVATE / CONTINUOUS WORLD</span></footer>
 </main></body></html>
