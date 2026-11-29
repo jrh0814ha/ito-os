@@ -13,6 +13,40 @@
   const canon = {established_canon:"既定設定",confirmed_in_chat:"共同經歷",fictional_extension:"生活補完",draft:"草稿"};
   const data = {messages:[],contacts:[],social:[],journal:[],calendar:[],work:[],notes:[],health:[],collection:[],places:[],wallet:[],phone:[],music:[],thread:[]};
   const timeline = [];
+  const apiTables=new Set(["ito_contacts","ito_events","ito_messages","ito_journal","ito_media","ito_records","ito_projects","ito_notes","ito_social_posts","ito_transactions","ito_call_logs","ito_playlists","ito_tracks","ito_collections","ito_places","ito_health_logs","ito_relationships"]);
+  function attachDataApi(){
+    window.itoApi=Object.freeze({
+      async list(table,{orderBy="created_at",ascending=false,limit=50,filters={}}={}){
+        if(!apiTables.has(table))throw new Error("Unsupported ITO table");
+        if(!currentSession?.user?.id)throw new Error("Sign in required");
+        let q=supabase.from(table).select("*").eq("owner_id",currentSession.user.id).order(orderBy,{ascending}).limit(Math.min(Math.max(Number(limit)||50,1),100));
+        for(const [key,value] of Object.entries(filters))q=q.eq(key,value);
+        const {data,error}=await q;if(error)throw error;return data||[];
+      },
+      async create(table,payload){
+        if(!apiTables.has(table))throw new Error("Unsupported ITO table");
+        if(!currentSession?.user?.id)throw new Error("Sign in required");
+        const row={...payload,owner_id:currentSession.user.id};
+        if("source" in row===false)row.source="ito_authored";
+        if("canon_status" in row===false)row.canon_status="fictional_extension";
+        const {data,error}=await supabase.from(table).insert(row).select().single();
+        if(error)throw error;return data;
+      },
+      async update(table,id,patch){
+        if(!apiTables.has(table))throw new Error("Unsupported ITO table");
+        if(!currentSession?.user?.id)throw new Error("Sign in required");
+        const safe={...patch};delete safe.id;delete safe.owner_id;
+        const {data,error}=await supabase.from(table).update(safe).eq("id",id).eq("owner_id",currentSession.user.id).select().single();
+        if(error)throw error;return data;
+      },
+      async remove(table,id){
+        if(!apiTables.has(table))throw new Error("Unsupported ITO table");
+        if(!currentSession?.user?.id)throw new Error("Sign in required");
+        const {error}=await supabase.from(table).delete().eq("id",id).eq("owner_id",currentSession.user.id);
+        if(error)throw error;return true;
+      }
+    });
+  }
   function renderLucide(){ if(window.lucide && typeof window.lucide.createIcons === "function"){ window.lucide.createIcons({attrs:{"stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round"}}); } }
   function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function updateClock(){
@@ -242,7 +276,7 @@
     updateClock();setInterval(updateClock,15000);bind();renderLucide();new MutationObserver(()=>{if(!$("appWindow").classList.contains("hidden"))setupDateSearch();}).observe($("appWindowContent"),{childList:true});try{setScreenBrightness(localStorage.getItem("ito-os:brightness")||100);}catch(e){setScreenBrightness(100);}authMode("signin");
     if(!configured){showView("auth");notice("尚未設定 Supabase 連線，請檢查 config.js。");return;}
     if(!window.supabase?.createClient){showView("auth");notice("Supabase SDK 載入失敗，請檢查網路連線。");return;}
-    supabase=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_PUBLISHABLE_KEY);showView("auth");notice("正在確認登入狀態…");
+    supabase=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_PUBLISHABLE_KEY);attachDataApi();showView("auth");notice("正在確認登入狀態…");
     try{const {data,error}=await supabase.auth.getSession();if(error)notice("登入狀態讀取失敗："+error.message);await enterApp(data?.session||null);}catch(e){showView("auth");notice("連線初始化失敗："+(e?.message||"請重新整理頁面"));}
   }
   document.addEventListener("DOMContentLoaded",init);
