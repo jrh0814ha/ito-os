@@ -161,7 +161,7 @@
     const spec=map[key];if(!spec)return;
     try{let query=supabase.from(spec[0]).select(spec[1]).order(spec[2],{ascending:false}).limit(30);if(["work","notes","health","collection","places","social","wallet","phone","music"].includes(key))query=query.eq("module",key);const {data:rows,error}=await query;if(error||!rows?.length)return;
       const remote=rows.map(r=>({date:r.sent_at||r.entry_date||r.occurred_at||"",title:r.title||r.name||r.sender_name||"未命名",body:(typeof r.content==="string"?r.content:JSON.stringify(r.content||r.relationship||"")),tag:"資料庫"}));
-      const list=target.querySelector(".record-list");if(list){list.insertAdjacentHTML("afterbegin",remote.map(card).join(""));target.querySelector(".empty-state")?.remove();}
+      if(key==="calendar"){data.calendar=remote.map(r=>{const d=new Date(r.date);return {...r,date:String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")+" · "+d.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false})};});renderCalendar(target);return;}if(key==="music"){data.music=remote;musicIndex=0;renderMusic(target);return;}if(key==="timeline"){target.innerHTML+='<div class="record-list">'+remote.map(card).join("")+'</div>';target.querySelector(".empty-state")?.remove();return;}const list=target.querySelector(".record-list");if(list){list.insertAdjacentHTML("afterbegin",remote.map(card).join(""));target.querySelector(".empty-state")?.remove();}else{target.insertAdjacentHTML("beforeend",'<div class="record-list">'+remote.map(card).join("")+'</div>');target.querySelector(".empty-state")?.remove();}
     }catch(e){console.warn("remote records",e);}
   }
   async function loadPhotos(target){
