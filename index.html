@@ -23,7 +23,7 @@ window.addEventListener("unhandledrejection", function(event) {
   }
 });
 </script>
-<script defer src="./app.js?v=8" onerror="document.getElementById('authMessage').textContent='初始化診斷：app.js 載入失敗，請檢查 GitHub Pages 部署或檔案路徑。';"></script>
+<script defer src="./app.js?v=9" onerror="document.getElementById('authMessage').textContent='初始化診斷：app.js 載入失敗，請檢查 GitHub Pages 部署或檔案路徑。';"></script>
 </head>
 <body><main class="shell">
 <div class="status"><span id="clock">--:-- <small id="today"></small></span><span>● PRIVATE DEVICE</span></div>
@@ -38,9 +38,9 @@ window.addEventListener("unhandledrejection", function(event) {
 <header class="topbar"><div class="brand-mark">◎</div><div><div class="eyebrow">ITO · PERSONAL DEVICE</div><h1>ITO OS</h1></div><div class="top-spacer"></div><span id="userEmail" class="user-email"></span><button id="signout" class="icon-button" title="登出">↗</button></header>
 <section class="hero"><div class="eyebrow">PERSONAL LOG / <span id="heroDate"></span></div><div id="heroTime" class="hero-time">--:--</div><div id="heroDay" class="hero-date"></div><div class="hero-orbit">◎</div><div class="hero-foot"><span>ITO · PRIVATE LIFE</span><span>CONTINUOUS WORLD</span></div></section>
 <div class="section-head"><span>生活時間線</span><span id="recordCount" class="muted">0 RECORDS</span></div>
-<div class="timeline-toolbar"><span>▦ 最近紀錄</span><button id="toggleComposer" class="add-button">＋ 新增紀錄</button></div>
-<form id="composer" class="composer hidden"><label>標題<input id="eventTitle" required maxlength="120" placeholder="這件事叫什麼？"></label><label>內容<textarea id="eventBody" rows="3" placeholder="補充事件細節…"></textarea></label><div class="form-row"><label>類型<select id="eventType"><option value="daily">日常</option><option value="work">工作</option><option value="social">社交</option><option value="private">私人</option><option value="milestone">重要事件</option></select></label><label>紀錄狀態<select id="canonStatus"><option value="fictional_extension">劇情延伸</option><option value="confirmed_in_chat">對話確認</option><option value="established_canon">既定設定</option><option value="draft">草稿</option></select></label></div><div class="composer-actions"><button type="button" id="cancelComposer" class="secondary">取消</button><button class="primary" id="saveEvent">儲存紀錄</button></div></form>
-<p id="appMessage" class="notice hidden"></p><section id="eventList" class="event-list"></section><div id="emptyState" class="empty hidden"><div>◷</div><p>時間線目前是空的。</p><small>新增第一筆紀錄，讓 ITO OS 開始累積可追溯的生活事件。</small></div>
+<div class="timeline-toolbar"><span>▦ 最近紀錄</span><span class="muted">READ ONLY</span></div>
+
+<p id="appMessage" class="notice hidden"></p><section id="eventList" class="event-list"></section><div id="emptyState" class="empty hidden"><div>◷</div><p>時間線目前是空的。</p><small>ITO OS 的紀錄由系統端維護。此介面僅供檢視。</small></div>
 <div class="security-foot">◇ 你的資料由登入身份與資料列權限保護</div>
 </section>
 <footer><span>ITO OS · BUILD 0.3.0</span><span>PRIVATE / CONTINUOUS WORLD</span></footer>
