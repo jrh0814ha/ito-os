@@ -136,7 +136,7 @@
     if(key==="phone"){
       target.innerHTML=intro("CALL HISTORY / RECENT","通話紀錄","最近聯絡過的人。")+'<div class="call-list"></div>';loadRemote(key,target);return;
     }
-    if(key==="music"){musicIndex=0;renderMusic(target);return;}
+    if(key==="music"){musicIndex=0;target.innerHTML=intro("LISTENING / LIBRARY","音樂","ITO 的播放清單與收藏曲目。")+"<div class=\"music-loading\">正在載入音樂…</div>";loadRemote(key,target);return;}
     if(key==="collection"){
       target.innerHTML=intro("PERSONAL CABINET / SAVED","私人收藏","留下喜歡的書、電影、物件與聲音。")+'<div class="collection-shelf">'+rows.map((r,i)=>'<article class="collection-item"><div class="collection-index">0'+(i+1)+'</div><div><small>'+esc(r.tag)+'</small><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p></div><span>↗</span></article>').join("")+'</div>';loadRemote(key,target);return;
     }
@@ -277,6 +277,22 @@
       if(key==="work"){
         data.work=remote;
       }
+      if(key==="messages"){
+        const groups=new Map();
+        rows.forEach((r,index)=>{
+          const k=r.conversation_key||[r.sender_name,r.recipient_name].sort().join("-");
+          if(!groups.has(k))groups.set(k,[]);
+          groups.get(k).push(r);
+        });
+        const chats=[...groups.entries()].map(([key,items])=>{
+          items.sort((a,b)=>new Date(a.sent_at)-new Date(b.sent_at));
+          const last=items[items.length-1];
+          const people=[...new Set(items.flatMap(m=>[m.sender_name,m.recipient_name]).filter(Boolean).filter(n=>n!=="ITO"))];
+          return {key,title:people.join("、")||(last.is_group?"群組對話":"私人對話"),last,count:items.length,isGroup:!!last.is_group};
+        }).sort((a,b)=>new Date(b.last.sent_at)-new Date(a.last.sent_at));
+        target.querySelector(".chat-list").innerHTML=chats.map(c=>'<button type="button" class="chat-preview chat-room-open" data-chat-key="'+esc(c.key)+'"><div class="chat-avatar">'+esc(c.title.slice(0,1))+'</div><div class="chat-preview-main"><div><strong>'+esc(c.title)+'</strong><time>'+esc(dateText(c.last.sent_at))+'</time></div><p>'+esc(c.last.sender_name==="ITO"?"我：":"")+esc(c.last.content||"")+'</p><small>'+c.count+' 則訊息 · '+(c.isGroup?"群組":"私人聊天")+'</small></div><span class="contact-arrow">›</span></button>').join("");
+        target.querySelector(".empty-state")?.remove();return;
+      }
       if(key==="music"){data.music=remote;musicIndex=0;renderMusic(target);return;}
       if(key==="timeline"){const html=remote.map(r=>{const d=r.rawDate?new Date(r.rawDate):null;const stamp=d&&!Number.isNaN(d.getTime())?d.toLocaleDateString("zh-TW",{month:"2-digit",day:"2-digit"}):esc(r.date||"");return '<article class="timeline-event"><time class="timeline-date">'+stamp+'</time><span class="timeline-pin"></span><div class="timeline-copy"><span>'+esc(canon[r.canon_status]||r.tag||"EVENT")+'</span><h4>'+esc(r.title)+'</h4><p>'+esc(r.body||"")+(r.location_label?" · "+esc(r.location_label):"")+'</p></div></article>';}).join("");target.insertAdjacentHTML("beforeend",'<div class="timeline-track">'+html+'</div>');target.querySelector(".empty-state")?.remove();return;}if(key==="thread"){target.querySelector(".empty-state")?.remove();return;}
       const list=target.querySelector(".record-list,.chat-list,.contact-list,.social-feed,.project-board,.wallet-ledger,.call-list,.collection-shelf,.note-paper");
@@ -284,6 +300,19 @@
       if(list){list.insertAdjacentHTML("beforeend",markup);target.querySelector(".empty-state")?.remove();}
       else{target.insertAdjacentHTML("beforeend",'<div class="record-list">'+markup+'</div>');target.querySelector(".empty-state")?.remove();}
     }catch(e){console.warn("remote records",e);showEmptyState(target,"資料讀取失敗，請稍後重試。");}
+  }
+  function targetChatListVisible(){const list=$("appWindowContent")?.querySelector(".chat-list");list?.classList.remove("hidden");}
+  async function openChatConversation(key){
+    const target=$("appWindowContent");if(!target||!supabase||!key)return;
+    const {data:items,error}=await supabase.from("ito_messages").select("*").eq("conversation_key",key).order("sent_at",{ascending:true});
+    if(error){console.warn("chat conversation",error);return;}
+    const room=target.querySelector(".chat-room-view");
+    const rows=items||[];
+    const people=[...new Set(rows.flatMap(m=>[m.sender_name,m.recipient_name]).filter(Boolean).filter(n=>n!=="ITO"))];
+    const title=people.join("、")||"私人對話";
+    target.querySelector(".chat-list")?.classList.add("hidden");
+    if(room)room.remove();
+    target.insertAdjacentHTML("beforeend",'<section class="chat-room-view"><button type="button" class="project-back chat-room-back">← 所有聊天室</button><div class="chat-room-heading"><span class="chat-avatar">'+esc(title.slice(0,1))+'</span><div><h3>'+esc(title)+'</h3><small>'+rows.length+' 則訊息</small></div></div><div class="chat-bubbles">'+rows.map(m=>'<div class="chat-message '+(m.sender_name==="ITO"?"sent":"received")+'"><small>'+esc(m.sender_name||"")+'</small><p>'+esc(m.content||"")+'</p><time>'+esc(m.sent_at?new Date(m.sent_at).toLocaleString("zh-TW",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"")+'</time></div>').join("")+'</div></section>');
   }
   async function openProjectDetail(projectId){
     const box=$("projectDetail");if(!box||!supabase)return;
@@ -347,6 +376,8 @@
       const play=e.target.closest(".play-button");if(play){const paused=play.dataset.paused==="true";play.dataset.paused=String(!paused);play.innerHTML=paused?'<i data-lucide="pause"></i>':'<i data-lucide="play"></i>';renderLucide();return;}
       if(e.target.closest("#clearAppDate")){const f=$("appDateFilter");if(f)f.value="";filterByDate("");return;}
       const project=e.target.closest("[data-work-project]");if(project){openProjectDetail(project.dataset.workProject);return;}
+      const chat=e.target.closest("[data-chat-key]");if(chat){openChatConversation(chat.dataset.chatKey);return;}
+      if(e.target.closest(".chat-room-back")){const room=e.target.closest(".chat-room-view");room?.remove();targetChatListVisible();return;}
       const threadNode=e.target.closest("[data-thread-node]");
       if(threadNode){
         document.querySelectorAll("[data-thread-node]").forEach(n=>n.classList.toggle("selected",n===threadNode));loadThreadNode(threadNode.dataset.threadNode);return;
