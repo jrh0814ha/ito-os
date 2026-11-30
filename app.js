@@ -250,7 +250,7 @@
         let body="";
         if(key==="messages")body=(r.sender_name||"")+(r.recipient_name?" → "+r.recipient_name:"")+": "+r.content;
         else if(key==="journal")body=r.content||"";
-        else if(key==="contacts")body=r.relationship||r.profile?.summary||"";
+        else if(key==="contacts")body=[r.relationship,r.profile?.description,(r.profile?.interests||[]).join(" · ")].filter(Boolean).join(" · ");
         else if(key==="calendar"||key==="timeline")body=r.body||"";
         else if(key==="work")body=(r.description||"")+(r.progress!=null?" · "+r.progress+"%":"");
         else if(key==="notes")body=r.content||"";
