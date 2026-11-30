@@ -615,3 +615,15 @@ button{touch-action:manipulation}
 .photo-concept span{font:8px "DM Mono";letter-spacing:.15em;color:#d2b5ad}.photo-concept strong{font-size:12px;line-height:1.5}.photo-concept small{font:8px "DM Mono";color:#c3a9a5}
 .photo-record>small{display:block;color:#a99b9e;font-size:9px;margin-top:4px}
 @media(max-width:390px){.social-photo{height:190px}.health-metric strong{font-size:18px}}
+
+.chat-room-open{width:100%;text-align:left;background:transparent;border:0;color:inherit;cursor:pointer}
+.chat-room-heading{display:flex;align-items:center;gap:12px;padding:18px 2px;border-bottom:1px solid var(--line,#ddd)}
+.chat-room-heading h3{margin:0;font-size:18px}.chat-room-heading small{opacity:.6}
+.chat-bubbles{display:flex;flex-direction:column;gap:12px;padding:18px 2px 32px}
+.chat-message{max-width:82%;padding:10px 13px;border-radius:15px;background:rgba(128,128,128,.12)}
+.chat-message.sent{align-self:flex-end;background:rgba(190,150,150,.18)}
+.chat-message.received{align-self:flex-start}
+.chat-message small,.chat-message time{display:block;font-size:10px;opacity:.58}
+.chat-message p{margin:5px 0;line-height:1.55;white-space:pre-wrap}
+.chat-message time{text-align:right}
+.chat-room-view{padding-bottom:24px}
