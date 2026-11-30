@@ -587,8 +587,15 @@ button{touch-action:manipulation}
 /* ITO OS 1.8.3 app refinements */
 .project-open{width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .project-open-hint{display:block;margin-top:12px;color:#c4a69f;font:9px "DM Mono";letter-spacing:.12em}
-.project-detail{margin-top:18px;padding:16px;border:1px solid rgba(195,160,151,.24);border-radius:16px;background:rgba(255,255,255,.025)}
-.project-detail h3{margin:5px 0 8px;font-size:20px}.project-detail>p:not(.eyebrow){color:#b9adae;font-size:12px;line-height:1.7}
+.project-page{min-height:100%;animation:projectPageIn .22s ease both}
+.project-page-heading{padding:14px 15px 18px;border:1px solid rgba(195,160,151,.2);border-radius:16px;background:linear-gradient(145deg,rgba(195,160,151,.09),rgba(255,255,255,.02));margin-bottom:22px}
+.project-page-heading h3{margin:7px 0 8px;font-size:23px;line-height:1.35}
+.project-page-heading>p:not(.eyebrow){color:#b9adae;font-size:12px;line-height:1.75;margin:0}
+.project-page-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.project-page-meta span{padding:5px 8px;border:1px solid rgba(195,160,151,.2);border-radius:20px;color:#c8b3ad;font-size:9px}
+.project-page .project-back{display:flex;align-items:center;gap:6px;margin:0 0 14px;padding:7px 0 10px;font-size:11px}
+.project-page .project-activity{padding-bottom:24px}
+@keyframes projectPageIn{from{opacity:0;transform:translateX(9px)}to{opacity:1;transform:translateX(0)}}
 .project-back{border:0;background:none;color:#c7a8a1;padding:4px 0 14px;font-size:11px}
 .project-activity{display:grid;gap:10px}.project-activity-item{padding:12px;border-radius:11px;background:rgba(255,255,255,.035)}
 .project-activity-item small{display:block;color:#b99b94;font:9px "DM Mono";margin-bottom:5px}.project-activity-item strong{font-size:12px}.project-activity-item p{font-size:11px;line-height:1.65;color:#b8abad;margin:6px 0 0}
