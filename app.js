@@ -147,7 +147,7 @@
     }
     if(key==="calendar"){renderCalendar(target);loadRemote(key,target);return;}
     if(key==="work"){
-      target.innerHTML=intro("STUDIO / PROJECTS","工作台","先選專案，再查看該專案的任務、決策與更新。")+'<h4 class="section-kicker">PROJECTS</h4><div class="project-board">'+rows.map((r,i)=>'<button type="button" class="project-card project-open" data-work-project="'+esc(r.id)+'"><div><span>0'+(i+1)+' / PROJECT</span><small>'+esc(r.tag)+'</small></div><h4>'+esc(r.title)+'</h4><p>'+esc(r.body)+'</p><div class="project-progress"><i style="width:'+Math.max(0,Math.min(100,Number(r.progress)||0))+'%"></i></div><span class="project-open-hint">OPEN PROJECT ↗</span></button>').join("")+'</div><div id="projectDetail" class="project-detail hidden"></div>';loadRemote(key,target);return;
+      renderWorkList(target);loadRemote(key,target);return;
     }
     if(key==="wallet"){
       target.innerHTML=intro("FINANCE / PERSONAL","錢包","日常支出紀錄。")+'<div class="wallet-ledger"></div>';loadRemote(key,target);return;
@@ -295,6 +295,9 @@
       if(key==="calendar"){data.calendar=remote.map(r=>{const d=new Date(r.rawDate);return {...r,date:String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")+" · "+d.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false})};});renderCalendar(target);return;}
       if(key==="work"){
         data.work=remote;
+        const board=target.querySelector(".project-board");
+        if(board)board.innerHTML=remote.map((r,i)=>'<button type="button" class="project-card project-open" data-work-project="'+esc(r.id)+'"><div><span>'+String(i+1).padStart(2,"0")+' / PROJECT</span><small>'+esc(r.status||"")+'</small></div><h4>'+esc(r.title)+'</h4><p>'+esc(r.description||"")+'</p><div class="project-progress"><i style="width:'+Math.max(0,Math.min(100,Number(r.progress)||0))+'%"></i></div><span class="project-open-hint">OPEN PROJECT ↗</span></button>').join("");
+        target.querySelector(".empty-state")?.remove();return;
       }
       if(key==="messages"){
         const groups=new Map();
@@ -333,14 +336,24 @@
     if(room)room.remove();
     target.insertAdjacentHTML("beforeend",'<section class="chat-room-view"><button type="button" class="project-back chat-room-back">← 所有聊天室</button><div class="chat-room-heading"><span class="chat-avatar">'+esc(title.slice(0,1))+'</span><div><h3>'+esc(title)+'</h3><small>'+rows.length+' 則訊息</small></div></div><div class="chat-bubbles">'+rows.map(m=>'<div class="chat-message '+(m.sender_name==="ITO"?"sent":"received")+'"><small>'+esc(m.sender_name||"")+'</small><p>'+esc(m.content||"")+'</p><time>'+esc(m.sent_at?new Date(m.sent_at).toLocaleString("zh-TW",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"")+'</time></div>').join("")+'</div></section>');
   }
+  function renderWorkList(target){
+    target.innerHTML='<div class="app-intro"><p class="eyebrow">STUDIO / PROJECTS</p><h3>工作台</h3><p>依專案整理工作，點開後查看各自的任務、決策與更新。</p></div><h4 class="section-kicker">PROJECTS</h4><div class="project-board">'+data.work.map((r,i)=>'<button type="button" class="project-card project-open" data-work-project="'+esc(r.id)+'"><div><span>'+String(i+1).padStart(2,"0")+' / PROJECT</span><small>'+esc(r.status||"")+'</small></div><h4>'+esc(r.title)+'</h4><p>'+esc(r.description||"")+'</p><div class="project-progress"><i style="width:'+Math.max(0,Math.min(100,Number(r.progress)||0))+'%"></i></div><span class="project-open-hint">OPEN PROJECT ↗</span></button>').join("")+'</div>';
+    if(!data.work.length)showEmptyState(target,"目前沒有專案。");
+  }
   async function openProjectDetail(projectId){
-    const box=$("projectDetail");if(!box||!supabase)return;
+    const target=$("appWindowContent");if(!target||!supabase)return;
     const project=data.work.find(x=>x.id===projectId);if(!project)return;
-    box.classList.remove("hidden");box.innerHTML='<button type="button" class="project-back" id="projectBack">← 所有專案</button><p class="eyebrow">PROJECT DETAIL</p><h3>'+esc(project.title)+'</h3><p>'+esc(project.body||"")+'</p><h4 class="section-kicker">ACTIVITY / DECISIONS</h4><div class="project-activity">載入專案明細…</div>';
-    $("projectBack").addEventListener("click",()=>box.classList.add("hidden"));
-    const {data:events,error}=await supabase.from("ito_events").select("*").order("occurred_at",{ascending:false}).limit(50);
-    const items=(events||[]).filter(e=>e.metadata?.scope==="ITO OS project decisions"||["project_update","project_maintenance","design_decision","system_constraint"].includes(e.event_type));
-    box.querySelector(".project-activity").innerHTML=error?"無法讀取專案明細。":items.length?items.map(e=>'<article class="project-activity-item"><small>'+esc(e.occurred_at?new Date(e.occurred_at).toLocaleString("zh-TW"):"")+' · '+esc(e.event_type)+'</small><strong>'+esc(e.title)+'</strong><p>'+esc(e.body||"")+'</p></article>').join(""):"目前沒有專案明細。";
+    target.innerHTML='<section class="project-page"><button type="button" class="project-back" id="projectBack">← 所有專案</button><div class="project-page-heading"><p class="eyebrow">PROJECT DETAIL</p><h3>'+esc(project.title)+'</h3><p>'+esc(project.description||"")+'</p><div class="project-page-meta"><span>'+esc(project.status||"active")+'</span><span>'+Number(project.progress||0)+'% 完成</span><span>'+esc(project.priority||"")+'</span></div><div class="project-progress"><i style="width:'+Math.max(0,Math.min(100,Number(project.progress)||0))+'%"></i></div></div><h4 class="section-kicker">RECENT ACTIVITY / DECISIONS</h4><div class="project-activity">載入專案明細…</div></section>';
+    $("projectBack").addEventListener("click",()=>renderWorkList(target));
+    const {data:events,error}=await supabase.from("ito_events").select("*").order("occurred_at",{ascending:false}).limit(100);
+    const items=(events||[]).filter(e=>{
+      const m=e.metadata||{};
+      const linked=m.project_id===project.id||m.projectId===project.id||m.project_title===project.title||m.project===project.title;
+      const global=!m.project_id&&!m.projectId&&!m.project_title&&!m.project&&m.scope==="ITO OS project decisions"&&project.title==="ITO OS";
+      return linked||global;
+    });
+    const activity=target.querySelector(".project-activity");
+    if(activity)activity.innerHTML=error?"無法讀取專案明細。":items.length?items.map(e=>'<article class="project-activity-item"><small>'+esc(e.occurred_at?new Date(e.occurred_at).toLocaleString("zh-TW"): "")+' · '+esc(e.event_type)+'</small><strong>'+esc(e.title)+'</strong><p>'+esc(e.body||"")+'</p></article>').join(""):'<p class="subtle">這個專案目前還沒有任務、決策或更新紀錄。</p>';
   }
   async function loadPhotos(target){
     if(!supabase||!currentSession){showEmptyState(target,"尚未連接資料庫。");return;}try{const {data:rows,error}=await supabase.from("ito_media").select("id,caption,taken_at,album,data_base64,mime_type,file_name,metadata").order("taken_at",{ascending:false}).limit(30);if(error||!rows?.length)return;
