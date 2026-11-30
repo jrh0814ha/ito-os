@@ -78,6 +78,25 @@
       }
     });
   }
+  const ccLines=["摸摸我。","今天也有好好陪著你。","我沒有偷懶，我在充電。","肚子有一點空空的。","再摸一下嘛。","我剛剛夢到一顆草莓。"];
+  let ccTapCount=0;
+  function initCCPet(){
+    const button=$("ccPetButton"),bubble=$("ccPetBubble"),mood=$("ccPetMood");
+    if(!button||button.dataset.ready)return;button.dataset.ready="1";
+    const saved=(()=>{try{return JSON.parse(localStorage.getItem("ito-os:cc-pet")||"{}")}catch{return {}}})();
+    let affection=Math.max(0,Math.min(100,Number(saved.affection)||12));
+    mood.textContent=affection>55?"黏人中":affection>25?"心情不錯":"有點慢熟";
+    button.addEventListener("click",()=>{
+      ccTapCount++;affection=Math.min(100,affection+2);
+      mood.textContent=affection>55?"黏人中":affection>25?"心情不錯":"有點慢熟";
+      bubble.textContent=ccLines[(ccTapCount-1)%ccLines.length];
+      bubble.classList.add("visible");button.classList.remove("cc-bounce");void button.offsetWidth;button.classList.add("cc-bounce");
+      try{localStorage.setItem("ito-os:cc-pet",JSON.stringify({affection,updatedAt:Date.now()}))}catch(e){}
+      clearTimeout(window.ccBubbleTimer);window.ccBubbleTimer=setTimeout(()=>bubble.classList.remove("visible"),2600);
+    });
+    const hour=new Date().getHours();
+    if(hour>=23||hour<7){button.classList.add("cc-sleeping");bubble.textContent="CC 睡著了…";mood.textContent="睡夢中";}
+  }
   function renderLucide(){ if(window.lucide && typeof window.lucide.createIcons === "function"){ window.lucide.createIcons({attrs:{"stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round"}}); } }
   function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function updateClock(){
@@ -351,6 +370,7 @@
     list.innerHTML=items.length?items.map(r=>"<article class='thread-detail-item'><small>"+esc(r.date?new Date(r.date).toLocaleDateString("zh-TW"):"")+" · "+esc(r.tag)+"</small><strong>"+esc(r.title)+"</strong><p>"+esc(r.body)+"</p></article>").join(""):"<p class='subtle'>這個分類目前還沒有相關紀錄。</p>";
   }
   function bind(){
+    initCCPet();
     document.querySelectorAll("[data-app]").forEach(b=>b.addEventListener("click",()=>openApp(b.dataset.app)));
     $("backHome").addEventListener("click",showHome);$("signinTab").addEventListener("click",()=>authMode("signin"));$("signupTab").addEventListener("click",()=>authMode("signup"));$("authForm").addEventListener("submit",handleAuth);
     $("appPages").addEventListener("pointerdown",e=>{touchX=e.clientX;touchY=e.clientY;});
