@@ -276,11 +276,6 @@
       if(key==="calendar"){data.calendar=remote.map(r=>{const d=new Date(r.rawDate);return {...r,date:String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")+" · "+d.toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",hour12:false})};});renderCalendar(target);return;}
       if(key==="work"){
         data.work=remote;
-        const {data:activity,error:activityError}=await supabase.from("ito_events").select("id,title,body,event_type,occurred_at,canon_status").in("event_type",["project_update","project_maintenance","design_decision","system_constraint"]).order("occurred_at",{ascending:false}).limit(12);
-        if(!activityError&&activity?.length){
-          const section='<h4 class="section-kicker">RECENT WORK / DECISIONS</h4><div class="work-activity-list">'+activity.map(r=>'<article class="work-activity"><small>'+esc(dateText(r.occurred_at))+' · '+esc(r.event_type)+'</small><strong>'+esc(r.title)+'</strong><p>'+esc(r.body||'')+'</p></article>').join('')+'</div>';
-          target.insertAdjacentHTML("beforeend",section);
-        }
       }
       if(key==="music"){data.music=remote;musicIndex=0;renderMusic(target);return;}
       if(key==="timeline"){const html=remote.map(r=>{const d=r.rawDate?new Date(r.rawDate):null;const stamp=d&&!Number.isNaN(d.getTime())?d.toLocaleDateString("zh-TW",{month:"2-digit",day:"2-digit"}):esc(r.date||"");return '<article class="timeline-event"><time class="timeline-date">'+stamp+'</time><span class="timeline-pin"></span><div class="timeline-copy"><span>'+esc(canon[r.canon_status]||r.tag||"EVENT")+'</span><h4>'+esc(r.title)+'</h4><p>'+esc(r.body||"")+(r.location_label?" · "+esc(r.location_label):"")+'</p></div></article>';}).join("");target.insertAdjacentHTML("beforeend",'<div class="timeline-track">'+html+'</div>');target.querySelector(".empty-state")?.remove();return;}if(key==="thread"){target.querySelector(".empty-state")?.remove();return;}
