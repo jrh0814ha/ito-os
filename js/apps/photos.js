@@ -40,7 +40,6 @@ export function renderPhotos(root, rows, { now = new Date() } = {}) {
 
   const library =
     hero({ eyebrow: "PHOTOS", title: "圖庫", note: rows.length + " 張照片，橫跨 " + groups.filter(g => g.key !== "unknown").length + " 天。" }) +
-    '<div class="ph-import"><button type="button" data-ph-import><i data-lucide="upload"></i><span>匯入角色設定圖</span></button><input type="file" data-ph-files accept="image/jpeg,image/png,image/webp" multiple hidden><small>選取 CC 與 ITO 的 WebP 設定圖，會存入「人物設定」相簿。</small><p data-ph-import-status aria-live="polite"></p></div>' +
     '<div class="ph-seg" role="group" aria-label="檢視方式"><button type="button" data-ph-mode="days" aria-pressed="true">日</button><button type="button" data-ph-mode="all" aria-pressed="false">全部</button></div>' +
     '<div class="ph-days">' +
     groups
@@ -97,50 +96,6 @@ export function renderPhotos(root, rows, { now = new Date() } = {}) {
 
   win.append(tabs, viewer);
   refreshIcons();
-
-  const importButton = root.querySelector("[data-ph-import]");
-  const fileInput = root.querySelector("[data-ph-files]");
-  const importStatus = root.querySelector("[data-ph-import-status]");
-  importButton.addEventListener("click", () => fileInput.click());
-  fileInput.addEventListener("change", async () => {
-    const files = [...(fileInput.files || [])];
-    if (!files.length) return;
-    if (!window.itoApi?.saveGeneratedImage) {
-      importStatus.textContent = "請先登入 ITO OS，再重新整理相簿。";
-      return;
-    }
-    importButton.disabled = true;
-    let saved = 0;
-    try {
-      for (const file of files) {
-        if (!/^image\\/(jpeg|png|webp)$/.test(file.type)) throw new Error(file.name + "：只接受 JPEG、PNG 或 WebP。");
-        if (file.size > 6000000) throw new Error(file.name + "：檔案超過 6 MB，請先壓縮。");
-        const dataUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => reject(new Error("讀取 " + file.name + " 失敗。"));
-          reader.readAsDataURL(file);
-        });
-        const isCC = /cc|月白金/i.test(file.name);
-        await window.itoApi.saveGeneratedImage({
-          base64: dataUrl,
-          fileName: file.name,
-          album: "人物設定",
-          caption: isCC ? "CC｜月白金角色形象定稿" : "ITO｜沈予川角色形象定稿",
-          takenAt: new Date().toISOString()
-        });
-        saved++;
-        importStatus.textContent = "已保存 " + saved + " / " + files.length + " 張…";
-      }
-      importStatus.textContent = "已保存 " + saved + " 張。重新整理後即可在相簿與絲線查看。";
-      setTimeout(() => location.reload(), 900);
-    } catch (error) {
-      importStatus.textContent = "匯入中斷：" + (error?.message || "未知錯誤") + "（已成功 " + saved + " 張）";
-    } finally {
-      importButton.disabled = false;
-      fileInput.value = "";
-    }
-  });
 
   const ph = root.querySelector(".ph");
   const pane = name => ph.querySelector('[data-ph-pane="' + name + '"]');
