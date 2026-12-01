@@ -19,7 +19,7 @@ export async function renderThread(root, relationships, { fetch, db } = {}) {
     fetch ? fetch("timeline").catch(() => []) : [],
     fetch ? fetch("contacts").catch(() => []) : [],
     fetch ? fetch("profile").catch(() => []) : [],
-    db ? db.from("ito_media").select("id,caption,data_base64,mime_type").eq("album", "ITO / Appearance").limit(12).then(r => r.data || []).catch(() => []) : [],
+    db ? db.from("ito_media").select("id,caption,data_base64,mime_type,file_name,album").in("album", ["人物設定", "ITO / Appearance"]).order("created_at", { ascending: true }).limit(20).then(r => r.data || []).catch(() => []) : [],
   ]);
   if (!root.isConnected) return;
 
@@ -57,7 +57,7 @@ export async function renderThread(root, relationships, { fetch, db } = {}) {
       ? '<div class="ap-group">' + worldItems.map(i => '<article class="ap-row"><div class="ap-main"><strong>' + esc(i.title || "") + "</strong>" + (i.body ? '<p class="th-text">' + esc(i.body) + "</p>" : "") + "</div></article>").join("") + "</div>"
       : empty("尚未記錄世界觀。"),
     look: () => hasLook
-      ? (photos.length ? '<div class="th-photos">' + photos.map(p => p.data_base64 && p.mime_type ? '<img src="data:' + esc(p.mime_type) + ";base64," + p.data_base64 + '" alt="' + esc(p.caption || "") + '" draggable="false">' : "").join("") + "</div>" : "") +
+      ? (photos.length ? '<div class="th-photos">' + photos.map(p => p.data_base64 && p.mime_type ? '<figure class="th-look-photo"><img src="data:' + esc(p.mime_type) + ";base64," + p.data_base64 + '" alt="' + esc(p.caption || "") + '" draggable="false"><figcaption>' + esc(p.caption || p.file_name || "") + '</figcaption></figure>' : "").join("") + "</div>" : "") +
         (look?.summary ? '<p class="th-summary">' + esc(look.summary) + "</p>" : "") +
         (lookDetails.length ? '<div class="ap-group">' + lookDetails.map(d => '<article class="ap-row"><div class="ap-main"><strong>' + esc(d.label || "") + "</strong><span>" + esc(d.value || "") + "</span></div></article>").join("") + "</div>" : "")
       : empty("尚未記錄外表。"),
