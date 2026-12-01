@@ -2,3 +2,9 @@ config.js
 .env
 .env.local
 .DS_Store
+cc-workspace/profiles/*/.habit/
+cc-workspace/profiles/*/.hooks/
+cc-workspace/profiles/*/.skills/
+
+.superpowers/
+.playwright-mcp/

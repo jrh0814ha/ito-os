@@ -649,3 +649,7 @@ button{touch-action:manipulation}
 @keyframes ccSleep{0%,100%{transform:translateY(1px) scale(1,.98)}50%{transform:translateY(-2px) scale(1.02,1)}}
 @media(max-height:760px){.cc-pet{bottom:84px;right:12px;transform:scale(.88);transform-origin:bottom right}}
 @media(prefers-reduced-motion:reduce){.cc-slime,.cc-pet-button.cc-sleeping .cc-slime{animation:none}}
+
+.app-glyph{position:relative}
+.app-badge{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#d4574e;box-shadow:0 0 0 2px #1b191d;pointer-events:none}
+.dock .app-badge{top:-3px;right:-3px}
