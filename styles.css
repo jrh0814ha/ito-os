@@ -647,3 +647,8 @@ button{touch-action:manipulation}
 .th-look-photo{margin:0;overflow:hidden;border:1px solid var(--line,rgba(180,150,160,.2));border-radius:14px;background:var(--surface-soft,rgba(180,150,160,.05))}
 .th-look-photo img{display:block;width:100%;height:auto}
 .th-look-photo figcaption{padding:9px 12px;color:var(--muted,#9b8d92);font-size:12px}
+
+.th-look-tools{display:grid;gap:8px;margin:4px 0 16px;padding:13px;border:1px solid var(--line,rgba(180,150,160,.25));border-radius:14px}
+.th-look-tools button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 14px;border:1px solid var(--line,rgba(180,150,160,.3));border-radius:11px;background:var(--surface,rgba(255,255,255,.08));color:var(--text,inherit);font:inherit}
+.th-look-tools small{font-size:12px;color:var(--muted,#9b8d92)}
+.th-look-tools button:disabled{opacity:.55}
