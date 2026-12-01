@@ -118,13 +118,57 @@
     }catch(err){showView("auth");notice("登入流程發生錯誤："+(err?.message||"請稍後重試。"));}
     finally{busy=false;$("authSubmit").disabled=false;}
   }
-  async function enterApp(session){currentSession=session;if(!session){showView("auth");return;}showView("app");const emailLabel=$("userEmail");if(emailLabel)emailLabel.textContent=session.user.email||"";const saved=readView();setPage(Number.isInteger(saved.page)?saved.page:0);if(saved.app){openApp(saved.app);}else{showHome();}}
-  function showHome(){$("appWindow").classList.add("hidden");$("homeScreen").classList.remove("hidden");saveView(null);}
+  async function enterApp(session){currentSession=session;if(!session){clearAllBadges();showView("auth");return;}showView("app");refreshBadges();const emailLabel=$("userEmail");if(emailLabel)emailLabel.textContent=session.user.email||"";const saved=readView();setPage(Number.isInteger(saved.page)?saved.page:0);if(saved.app){openApp(saved.app);}else{showHome();}}
+  const BADGE_SOURCES={
+    work:{table:"ito_projects"},notes:{table:"ito_notes"},journal:{table:"ito_journal"},social:{table:"ito_social_posts"},thread:{table:"ito_relationships"},
+    wallet:{table:"ito_transactions"},collection:{table:"ito_collections"},places:{table:"ito_places"},music:{table:"ito_tracks"},health:{table:"ito_health_logs"},
+    phone:{table:"ito_call_logs"},messages:{table:"ito_messages"},photos:{table:"ito_media"},
+    calendar:{table:"ito_events",filter:q=>q.in("event_type",["appointment","reminder","schedule"])},
+    timeline:{table:"ito_events",filter:q=>q.not("event_type","in",'("project_update","project_maintenance","design_decision","system_constraint","appointment","reminder","schedule")')}
+  };
+  const openedSince=new Set();
+  function setBadge(key,on){
+    document.querySelectorAll('.app-icon[data-app="'+key+'"] .app-glyph').forEach(glyph=>{
+      const dot=glyph.querySelector(".app-badge");
+      if(on&&!dot){const el=document.createElement("i");el.className="app-badge";el.setAttribute("aria-hidden","true");glyph.appendChild(el);}
+      else if(!on&&dot)dot.remove();
+    });
+  }
+  function clearAllBadges(){document.querySelectorAll(".app-badge").forEach(b=>b.remove());openedSince.clear();}
+  async function refreshBadges(){
+    if(!supabase||!currentSession)return;
+    const userId=currentSession.user.id;
+    openedSince.clear();
+    try{
+      const {data:seenRows,error}=await supabase.from("ito_app_seen").select("app_key,last_seen_at");
+      if(error){console.warn("ito_app_seen",error);return;}
+      const seen=new Map(seenRows.map(r=>[r.app_key,r.last_seen_at]));
+      const missing=Object.keys(BADGE_SOURCES).filter(k=>!seen.has(k));
+      if(missing.length){
+        const {error:initError}=await supabase.from("ito_app_seen").upsert(missing.map(k=>({owner_id:userId,app_key:k})),{onConflict:"owner_id,app_key",ignoreDuplicates:true});
+        if(initError)console.warn("ito_app_seen init",initError);
+      }
+      await Promise.all(Object.entries(BADGE_SOURCES).filter(([key])=>seen.has(key)).map(async([key,src])=>{
+        let query=supabase.from(src.table).select("id",{count:"exact",head:true}).gt("created_at",seen.get(key));
+        if(src.filter)query=src.filter(query);
+        const {count,error:countError}=await query;
+        if(countError){console.warn("badge count",key,countError);return;}
+        setBadge(key,count>0&&!openedSince.has(key)&&currentSession?.user.id===userId);
+      }));
+    }catch(err){console.warn("badge refresh",err);}
+  }
+  async function markAppSeen(key){
+    if(!BADGE_SOURCES[key]||!supabase||!currentSession)return;
+    openedSince.add(key);setBadge(key,false);
+    try{const {error}=await supabase.rpc("ito_mark_app_seen",{p_app_key:key});if(error)console.warn("mark app seen",key,error);}
+    catch(err){console.warn("mark app seen",key,err);}
+  }
+  function showHome(){$("appWindow").classList.add("hidden");$("homeScreen").classList.remove("hidden");saveView(null);refreshBadges();}
   function setPage(n){homePage=Math.max(0,Math.min(1,n));$("appPages").dataset.active=String(homePage);document.querySelectorAll(".page-dots span").forEach((x,i)=>x.classList.toggle("active",i===homePage));saveView(readView().app||null);}
   function card(item){return '<article class="app-data-row"><div class="record-meta"><span>'+esc(item.date||"")+'</span><span class="record-tag">'+esc(item.tag||"")+'</span></div><strong>'+esc(item.title)+'</strong><p>'+esc(item.body||"").replace(/\n/g,"<br>")+'</p></article>';}
   function panel(title,sub,items){return '<div class="app-intro"><p class="eyebrow">PERSONAL ARCHIVE</p><h3>'+esc(title)+'</h3><p>'+esc(sub)+'</p></div><div class="record-list">'+items.map(card).join("")+'</div>';}
   function openApp(key){
-    currentApp=key;saveView(key);$("homeScreen").classList.add("hidden");$("appWindow").classList.remove("hidden");$("appWindowTitle").textContent=names[key]||"APP";const target=$("appWindowContent");
+    currentApp=key;saveView(key);markAppSeen(key);$("homeScreen").classList.add("hidden");$("appWindow").classList.remove("hidden");$("appWindowTitle").textContent=names[key]||"APP";const target=$("appWindowContent");
     const rows=data[key]||[];
     const intro=(eyebrow,title,desc)=>'<div class="app-intro"><p class="eyebrow">'+eyebrow+'</p><p>'+desc+'</p></div>';
     const list=items=>'<div class="record-list">'+items.map(card).join("")+'</div>';
@@ -384,6 +428,7 @@
   }
   function bind(){
     initCCPet();
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!$("homeScreen").classList.contains("hidden")&&!$("appView").classList.contains("hidden"))refreshBadges();});
     document.querySelectorAll("[data-app]").forEach(b=>b.addEventListener("click",()=>openApp(b.dataset.app)));
     $("backHome").addEventListener("click",showHome);$("signinTab").addEventListener("click",()=>authMode("signin"));$("signupTab").addEventListener("click",()=>authMode("signup"));$("authForm").addEventListener("submit",handleAuth);
     $("appPages").addEventListener("pointerdown",e=>{touchX=e.clientX;touchY=e.clientY;});
