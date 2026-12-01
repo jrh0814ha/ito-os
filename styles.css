@@ -636,3 +636,14 @@ button{touch-action:manipulation}
 .chat-room-view{padding-bottom:24px}
 
 
+
+
+/* Character reference image import */
+.ph-import{display:grid;gap:7px;margin:14px 0 20px;padding:14px;border:1px solid var(--line,rgba(180,150,160,.25));border-radius:16px;background:var(--surface-soft,rgba(180,150,160,.06))}
+.ph-import button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 15px;border:1px solid var(--line,rgba(180,150,160,.3));border-radius:12px;background:var(--surface,rgba(255,255,255,.08));color:var(--text,inherit);font:inherit;cursor:pointer}
+.ph-import button:disabled{opacity:.55;cursor:wait}
+.ph-import small,.ph-import p{margin:0;color:var(--muted,#9b8d92);font-size:12px;line-height:1.5}
+.th-photos{display:grid;grid-template-columns:1fr;gap:14px}
+.th-look-photo{margin:0;overflow:hidden;border:1px solid var(--line,rgba(180,150,160,.2));border-radius:14px;background:var(--surface-soft,rgba(180,150,160,.05))}
+.th-look-photo img{display:block;width:100%;height:auto}
+.th-look-photo figcaption{padding:9px 12px;color:var(--muted,#9b8d92);font-size:12px}
