@@ -1,0 +1,35 @@
+.filter-sheet{--df-bg:var(--ios-card);--df-line:var(--ios-line);--df-text:var(--ios-text);--df-sub:var(--ios-sub);--df-accent:var(--ios-accent);--df-accent-ink:var(--ios-accent-ink);--df-scheme:light}
+:root[data-theme="dark"] .filter-sheet,#appWindow[data-legacy="1"] .filter-sheet{--df-scheme:dark}
+#appWindow[data-legacy="1"] .filter-sheet{--df-bg:#1b181c;--df-line:#ffffff1a;--df-text:#efe8de;--df-sub:#a99f93;--df-accent:#d8c3a5;--df-accent-ink:#1a1612}
+.filter-sheet{position:absolute;inset:0;z-index:30;visibility:hidden;pointer-events:none;transition:visibility 0s linear var(--ios-push)}
+.filter-sheet[data-open="true"]{visibility:visible;pointer-events:auto;transition:none}
+.fs-backdrop{position:absolute;inset:0;background:#000b;opacity:0;transition:opacity var(--ios-push) var(--ios-ease)}
+.filter-sheet[data-open="true"] .fs-backdrop{opacity:1}
+.fs-panel{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:12px;padding:8px 20px calc(24px + env(safe-area-inset-bottom));border:1px solid var(--df-line);border-bottom:0;border-radius:30px 30px 0 0;background:var(--df-bg);color:var(--df-text);box-shadow:0 -24px 60px #000a;transform:translateY(100%);transition:transform var(--ios-push) var(--ios-ease)}
+.filter-sheet[data-open="true"] .fs-panel{transform:none}
+.fs-grab{align-self:center;width:40px;height:5px;margin:6px 0 2px;border-radius:3px;background:var(--df-sub);opacity:.45}
+.fs-head{display:flex;justify-content:space-between;align-items:center;padding:0 2px}
+.fs-head h3{margin:0;font:400 16px var(--ios-font);letter-spacing:.12em}
+.fs-reset{padding:8px 4px;border:0;background:none;color:var(--df-accent);font:400 14px var(--ios-font);letter-spacing:.06em;cursor:pointer}
+.fs-field,.fs-date{position:relative;display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border:1px solid var(--df-line);border-radius:15px;background:#ffffff08;color:var(--df-text)}
+.fs-field:focus-within,.fs-date:focus-within{border-color:var(--df-accent)}
+.fs-field svg,.fs-date>svg{flex:none;width:18px;height:18px;stroke:var(--df-accent);stroke-width:1.4}
+.fs-field input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;color:var(--df-text);font:400 16px var(--ios-font);letter-spacing:.04em;-webkit-appearance:none;appearance:none}
+.fs-field input::placeholder{color:var(--df-sub)}
+.fs-field input::-webkit-search-cancel-button{-webkit-appearance:none}
+.fs-label{margin:6px 2px 0;font:300 11px var(--ios-font);letter-spacing:.24em;color:var(--df-sub)}
+.df-row{display:flex;align-items:center;gap:10px}
+.fs-date{flex:1;min-width:0;cursor:pointer}
+.df-caption{flex:none;font:300 11px var(--ios-font);letter-spacing:.2em;color:var(--df-sub)}
+.fs-date input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;color:var(--df-text);font:400 15px var(--ios-font-num);letter-spacing:.04em;color-scheme:var(--df-scheme);text-align:right}
+.fs-date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.fs-clear{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid var(--df-line);border-radius:15px;background:#ffffff08;color:var(--df-sub);cursor:pointer}
+.fs-clear[hidden]{display:none}
+.fs-clear svg{width:16px;height:16px;stroke-width:1.5}
+.df-chips{display:flex;gap:8px}
+.df-chips button{height:34px;padding:0 16px;border:1px solid var(--df-line);border-radius:17px;background:transparent;color:var(--df-sub);font:400 13px var(--ios-font);letter-spacing:.08em;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.df-chips button.is-on{background:var(--df-accent);border-color:var(--df-accent);color:var(--df-accent-ink)}
+.fs-result{margin:4px 4px 0;font:300 12px var(--ios-font);letter-spacing:.06em;color:var(--df-sub)}
+.fs-result[data-empty="1"]{color:var(--df-accent)}
+.fs-done{height:50px;margin-top:4px;border:0;border-radius:16px;background:var(--df-accent);color:var(--df-accent-ink);font:500 15px var(--ios-font);letter-spacing:.3em;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.fs-panel{transition:opacity var(--ios-push);transform:none;opacity:0}.filter-sheet[data-open="true"] .fs-panel{opacity:1}.fs-backdrop,.df-chips button{transition:none}}

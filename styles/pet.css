@@ -1,0 +1,13 @@
+.ios-pet-slot{display:flex;align-items:flex-end;justify-content:center}
+.pet-button{position:relative;width:92px;height:92px;padding:0;border:0;background:transparent;cursor:pointer;transform-origin:50% 100%;-webkit-tap-highlight-color:transparent}
+.pet-svg{width:100%;height:100%;overflow:visible;animation:pet-bob 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.pet-eye{animation:pet-blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+.pet-button.pet-hop .pet-svg{animation:pet-hop .5s ease}
+.pet-sleeping .pet-eye{animation:none;transform:scaleY(.12)}
+.pet-sleeping .pet-svg{animation:pet-bob 5s ease-in-out infinite}
+.pet-bubble{position:absolute;right:6px;bottom:calc(100% - 4px);max-width:190px;padding:8px 13px;border-radius:16px 16px 4px 16px;background:var(--ios-card);color:var(--ios-text);font:300 13px/1.5 var(--ios-font);letter-spacing:.04em;border:1px solid var(--ios-line);box-shadow:0 6px 18px #0004;opacity:0;transform:scale(.6) translateY(6px);transform-origin:100% 100%;transition:opacity .2s,transform .35s cubic-bezier(.3,1.6,.5,1);pointer-events:none;white-space:normal;z-index:2}
+.pet-bubble.visible{opacity:1;transform:none}
+@keyframes pet-bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-3px) scale(1.02,.98)}}
+@keyframes pet-hop{0%{transform:scale(1,1)}30%{transform:translateY(-26px) scale(.94,1.08)}60%{transform:translateY(0) scale(1.08,.9)}100%{transform:scale(1,1)}}
+@keyframes pet-blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.pet-svg,.pet-eye,.pet-button.pet-hop .pet-svg,.pet-sleeping .pet-svg{animation:none}.pet-bubble{transition:opacity .2s;transform:none}}

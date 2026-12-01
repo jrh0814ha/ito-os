@@ -4,8 +4,8 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#141316"><title>ITO OS · Personal Life System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=32">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=DM+Mono:wght@400;500&family=Manrope:wght@200;300;400;500;600;700&family=Noto+Sans+TC:wght@200;300;400;500;600;700&family=Noto+Serif+TC:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css?v=34"><link rel="stylesheet" href="./styles/tokens.css?v=2"><link rel="stylesheet" href="./styles/home.css?v=7"><link rel="stylesheet" href="./styles/nav.css?v=4"><link rel="stylesheet" href="./styles/pet.css?v=2"><link rel="stylesheet" href="./styles/filter.css?v=3">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js?v=4"></script>
 <script defer src="https://unpkg.com/lucide@1.84.0/dist/umd/lucide.min.js"></script><script>
@@ -24,7 +24,7 @@ window.addEventListener("unhandledrejection", function(event) {
   }
 });
 </script>
-<script defer src="./app.js?v=44" onerror="document.getElementById('authMessage').textContent='初始化診斷：app.js 載入失敗，請檢查 GitHub Pages 部署或檔案路徑。';"></script>
+<script type="module" src="./app.js?v=54" onerror="document.getElementById('authMessage').textContent='初始化診斷：app.js 載入失敗，請檢查 GitHub Pages 部署或檔案路徑。';"></script>
 </head>
 <body><main class="shell">
 <div class="status"><span id="clock">--:-- <small id="today"></small></span><span>● PRIVATE DEVICE</span></div>
@@ -36,38 +36,33 @@ window.addEventListener("unhandledrejection", function(event) {
 <p id="authMessage" class="notice">正在載入登入服務…</p><p class="secure-note">◇ Supabase Auth · Row Level Security</p>
 </section>
 <section id="appView" class="phone hidden">
-<header class="phone-topbar"><span id="phoneDate"></span><button id="openSearch" class="icon-button" title="搜尋" aria-label="搜尋"><i data-lucide="search"></i></button><button id="openBrightness" class="icon-button" title="螢幕亮度" aria-label="螢幕亮度"><i data-lucide="sun"></i></button><button id="signout" class="icon-button" title="登出">↗</button></header>
-<section id="homeScreen" class="home-screen">
-<div class="home-greeting"><p class="eyebrow">ITO · PERSONAL DEVICE</p><h1 id="homeClock">--:--</h1><p id="homeDay"></p></div>
-<section class="home-feature"><div class="feature-top"><span>PERSONAL LOG / 11.30</span><span>MONDAY</span></div><div class="feature-body"><div class="feature-copy"><p>THE QUIET HOURS</p><h2>把日子，<br>慢慢收好。</h2><span>十一月生活紀錄 · 09 entries</span></div><div class="feature-art" aria-hidden="true"><i class="art-orbit orbit-a"></i><i class="art-orbit orbit-b"></i><i class="art-core"></i></div></div><button class="feature-link" data-app="timeline">查看本月紀錄 <span>↗</span></button></section>
-<div id="appPages" class="app-pages">
-<div class="app-page" data-page="0"><div class="app-page-heading"><span>DAILY / LIFE</span><small>日常生活</small></div>
-<button class="app-icon" data-app="work"><span class="app-glyph glyph-work"><i data-lucide="briefcase-business"></i></span><span>工作</span></button>
-<button class="app-icon" data-app="calendar"><span class="app-glyph glyph-calendar"><i data-lucide="calendar-days"></i></span><span>行事曆</span></button>
-<button class="app-icon" data-app="journal"><span class="app-glyph glyph-journal"><i data-lucide="notebook-pen"></i></span><span>日記</span></button>
-<button class="app-icon" data-app="notes"><span class="app-glyph glyph-notes"><i data-lucide="sticky-note"></i></span><span>備忘錄</span></button>
-<button class="app-icon" data-app="social"><span class="app-glyph glyph-social"><i data-lucide="users"></i></span><span>朋友圈</span></button>
-<button class="app-icon" data-app="thread"><span class="app-glyph glyph-thread"><i data-lucide="git-branch"></i></span><span>絲線</span></button>
-</div>
-<div class="app-page" data-page="1"><div class="app-page-heading"><span>PERSONAL / MORE</span><small>個人領域</small></div>
-<button class="app-icon" data-app="wallet"><span class="app-glyph glyph-wallet"><i data-lucide="wallet"></i></span><span>錢包</span></button>
-<button class="app-icon" data-app="collection"><span class="app-glyph glyph-collection"><i data-lucide="bookmark"></i></span><span>收藏</span></button>
-<button class="app-icon" data-app="places"><span class="app-glyph glyph-places"><i data-lucide="map-pin"></i></span><span>足跡</span></button>
-<button class="app-icon" data-app="music"><span class="app-glyph glyph-music"><i data-lucide="music-2"></i></span><span>音樂</span></button>
-<button class="app-icon" data-app="health"><span class="app-glyph glyph-health"><i data-lucide="heart-pulse"></i></span><span>健康</span></button>
+<header class="phone-topbar"><span id="phoneDate"></span><button id="openSearch" class="icon-button" title="搜尋" aria-label="搜尋"><i data-lucide="search"></i></button><button id="openBrightness" class="icon-button" title="螢幕亮度" aria-label="螢幕亮度"><i data-lucide="sun"></i></button><button id="signout" class="icon-button" title="登出" aria-label="登出"><i data-lucide="log-out"></i></button></header>
+<section id="homeScreen" class="home-screen ios-home">
+<div class="ios-clock"><h1 id="homeClock">--:--</h1><p id="homeDay"></p></div>
+<button class="ios-widget" data-app="timeline" type="button"><span class="ios-widget-top"><span>PERSONAL LOG / 11.30</span><i data-lucide="chevron-right"></i></span><strong>把日子，慢慢收好。</strong><span class="ios-widget-sub">十一月生活紀錄 · 09 entries</span></button>
+<div class="ios-pages" id="appPages" data-active="0">
+<div class="ios-page" data-page="0"><p class="ios-page-label"><span>DAILY / LIFE</span><small>日常生活</small></p><div class="ios-grid">
+<button class="ios-app" data-app="work" aria-label="工作"><span class="ios-glyph"><i data-lucide="briefcase-business"></i></span><span class="ios-label">工作</span></button>
+<button class="ios-app" data-app="calendar" aria-label="行事曆"><span class="ios-glyph"><i data-lucide="calendar-days"></i></span><span class="ios-label">行事曆</span></button>
+<button class="ios-app" data-app="journal" aria-label="日記"><span class="ios-glyph"><i data-lucide="book-open"></i></span><span class="ios-label">日記</span></button>
+<button class="ios-app" data-app="notes" aria-label="備忘錄"><span class="ios-glyph"><i data-lucide="notebook-pen"></i></span><span class="ios-label">備忘錄</span></button>
+<button class="ios-app" data-app="social" aria-label="朋友圈"><span class="ios-glyph"><i data-lucide="users"></i></span><span class="ios-label">朋友圈</span></button>
+<button class="ios-app" data-app="thread" aria-label="絲線"><span class="ios-glyph"><i data-lucide="git-branch"></i></span><span class="ios-label">絲線</span></button>
 </div></div>
-<div class="page-dots"><span class="active"></span><span></span></div>
-<div class="dock"><button class="app-icon" data-app="phone"><span class="app-glyph glyph-phone"><i data-lucide="phone"></i></span><span>通話</span></button><button class="app-icon" data-app="messages"><span class="app-glyph glyph-message"><i data-lucide="messages-square"></i></span><span>訊息</span></button><button class="app-icon" data-app="photos"><span class="app-glyph glyph-photos"><i data-lucide="images"></i></span><span>相簿</span></button><button class="app-icon" data-app="timeline"><span class="app-glyph glyph-timeline"><i data-lucide="clock-3"></i></span><span>時間線</span></button></div>
+<div class="ios-page" data-page="1"><p class="ios-page-label"><span>PERSONAL / MORE</span><small>個人領域</small></p><div class="ios-grid">
+<button class="ios-app" data-app="wallet" aria-label="錢包"><span class="ios-glyph"><i data-lucide="wallet"></i></span><span class="ios-label">錢包</span></button>
+<button class="ios-app" data-app="collection" aria-label="收藏"><span class="ios-glyph"><i data-lucide="library"></i></span><span class="ios-label">收藏</span></button>
+<button class="ios-app" data-app="places" aria-label="足跡"><span class="ios-glyph"><i data-lucide="map-pin"></i></span><span class="ios-label">足跡</span></button>
+<button class="ios-app" data-app="music" aria-label="音樂"><span class="ios-glyph"><i data-lucide="music-2"></i></span><span class="ios-label">音樂</span></button>
+<button class="ios-app" data-app="health" aria-label="健康"><span class="ios-glyph"><i data-lucide="heart-pulse"></i></span><span class="ios-label">健康</span></button>
+</div></div>
+</div>
+<div class="ios-dots" aria-hidden="true"><span class="active"></span><span></span></div>
+<div class="ios-pet-slot" id="pet"></div>
+<nav class="ios-dock" aria-label="常用 App"><button class="ios-app" data-app="phone" aria-label="通話"><span class="ios-glyph"><i data-lucide="phone"></i></span><span class="ios-label">通話</span></button><button class="ios-app" data-app="messages" aria-label="訊息"><span class="ios-glyph"><i data-lucide="message-circle"></i></span><span class="ios-label">訊息</span></button><button class="ios-app" data-app="photos" aria-label="相簿"><span class="ios-glyph"><i data-lucide="image"></i></span><span class="ios-label">相簿</span></button><button class="ios-app" data-app="timeline" aria-label="時間線"><span class="ios-glyph"><i data-lucide="clock-3"></i></span><span class="ios-label">時間線</span></button></nav>
 </section>
-<aside id="ccPet" class="cc-pet" aria-label="CC 桌寵">
-  <div class="cc-pet-bubble" id="ccPetBubble">CC 正在發呆。</div>
-  <button class="cc-pet-button" id="ccPetButton" type="button" aria-label="和 CC 互動">
-    <span class="cc-slime"><i class="cc-eye cc-eye-left"></i><i class="cc-eye cc-eye-right"></i><i class="cc-mouth"></i><i class="cc-bow"></i></span>
-  </button>
-  <div class="cc-pet-status"><span>CC</span><span id="ccPetMood">心情不錯</span></div>
-</aside>
-<section id="brightnessPanel" class="brightness-panel hidden" aria-hidden="true"><div class="brightness-head"><span>DISPLAY</span><button id="closeBrightness" type="button" aria-label="關閉亮度">✕</button></div><div class="brightness-control"><i data-lucide="sun-dim"></i><input id="brightnessSlider" type="range" min="35" max="100" value="100" aria-label="螢幕亮度"><i data-lucide="sun"></i></div><p>調整 ITO OS 螢幕亮度</p></section><section id="brightnessPanel" class="brightness-panel hidden" aria-hidden="true"><div class="brightness-head"><span>DISPLAY</span><button id="closeBrightness" type="button" aria-label="關閉亮度">✕</button></div><div class="brightness-control"><i data-lucide="sun-dim"></i><input id="brightnessSlider" type="range" min="35" max="100" value="100" aria-label="螢幕亮度"><i data-lucide="sun"></i></div><p>調整 ITO OS 螢幕亮度</p></section><section id="searchOverlay" class="search-overlay hidden" aria-hidden="true"><div class="search-overlay-head"><span>SEARCH</span><button id="closeSearch" type="button" aria-label="關閉搜尋">✕</button></div><label class="system-search"><i data-lucide="search"></i><input id="systemSearchInput" type="search" placeholder="搜尋 ITO 的手機…" autocomplete="off"></label><div class="search-suggestions"><span>最近搜尋</span><button type="button" data-search-term="工作">工作</button><button type="button" data-search-term="朋友">朋友</button><button type="button" data-search-term="十一月">十一月</button></div><div id="systemSearchResults" class="system-search-results"><p>搜尋訊息、日記、行程與收藏</p></div></section>
-<section id="appWindow" class="app-window hidden"><header class="app-window-header"><button id="backHome" class="back-button" aria-label="返回桌面">‹</button><div><p class="eyebrow">ITO APPLICATION</p><h2 id="appWindowTitle">APP</h2></div></header><div id="appWindowContent" class="app-window-content"></div></section>
+<section id="brightnessPanel" class="brightness-panel hidden" aria-hidden="true"><div class="brightness-head"><span>DISPLAY</span><button id="closeBrightness" type="button" aria-label="關閉亮度"><i data-lucide="x"></i></button></div><div class="brightness-control"><i data-lucide="sun-dim"></i><input id="brightnessSlider" type="range" min="35" max="100" value="100" aria-label="螢幕亮度"><i data-lucide="sun"></i></div><p>調整 ITO OS 螢幕亮度</p><div class="theme-switch" role="group" aria-label="外觀模式"><button id="themeAuto" type="button" aria-pressed="true">自動</button><button id="themeLight" type="button" aria-pressed="false">亮</button><button id="themeDark" type="button" aria-pressed="false">暗</button></div></section><section id="searchOverlay" class="search-overlay hidden" aria-hidden="true"><div class="search-overlay-head"><span>SEARCH</span><button id="closeSearch" type="button" aria-label="關閉搜尋"><i data-lucide="x"></i></button></div><label class="system-search"><i data-lucide="search"></i><input id="systemSearchInput" type="search" placeholder="搜尋 ITO 的手機…" autocomplete="off"></label><div class="search-suggestions"><span>最近搜尋</span><button type="button" data-search-term="工作">工作</button><button type="button" data-search-term="朋友">朋友</button><button type="button" data-search-term="十一月">十一月</button></div><div id="systemSearchResults" class="system-search-results"><p>搜尋訊息、日記、行程與收藏</p></div></section>
+<section id="appWindow" class="app-window hidden"><header class="app-window-header"><button id="backHome" class="back-button" aria-label="返回桌面"><i data-lucide="chevron-left"></i><span>桌面</span></button><h2 id="appWindowTitle">APP</h2><button id="openFilter" class="nav-action" type="button" aria-label="搜尋與篩選" aria-haspopup="dialog"><i data-lucide="search"></i></button></header><div id="appWindowContent" class="app-window-content"></div><div id="filterSheet" class="filter-sheet" data-open="false" aria-hidden="true"><div class="fs-backdrop" data-fs-close></div><section class="fs-panel" role="dialog" aria-modal="true" aria-label="搜尋與篩選"><div class="fs-grab" aria-hidden="true"></div><header class="fs-head"><h3>搜尋與篩選</h3><button type="button" id="fsReset" class="fs-reset">重設</button></header><label class="fs-field" for="fsKeyword"><i data-lucide="search"></i><input id="fsKeyword" type="search" placeholder="輸入關鍵字" autocomplete="off" enterkeyhint="search" aria-label="關鍵字"></label><p class="fs-label">日期</p><div class="df-row"><label class="fs-date" for="appDateFilter"><i data-lucide="calendar-days"></i><span class="df-caption">日期</span><input id="appDateFilter" type="date" aria-label="選擇日期"></label><button type="button" id="clearAppDate" class="fs-clear" aria-label="清除日期" hidden><i data-lucide="x"></i></button></div><div class="df-chips"><button type="button" data-df="today">今天</button><button type="button" data-df="yesterday">昨天</button></div><p id="fsResult" class="fs-result">顯示全部紀錄</p><button type="button" class="fs-done" data-fs-close>完成</button></section></div></section>
 </section>
-<footer><span>ITO OS · BUILD 1.9.1</span><span>PRIVATE / CONTINUOUS WORLD</span></footer>
+<footer><span>ITO OS · BUILD 2.0.0</span><span>PRIVATE / CONTINUOUS WORLD</span></footer>
 </main></body></html>

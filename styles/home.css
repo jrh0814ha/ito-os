@@ -1,0 +1,42 @@
+#appView.phone{padding:0;border:0;border-radius:44px;background:var(--ios-bg);color:var(--ios-text);font-family:var(--ios-font);box-shadow:0 0 0 8px #0b0b0c,0 0 0 9px #2b2b2e,0 30px 70px #000a;overflow:hidden}
+#appView>.phone-topbar{position:absolute;top:10px;left:0;right:0;height:44px;padding:0 18px;z-index:5;display:flex;align-items:center;gap:8px;color:var(--ios-text);pointer-events:none}
+#appView .phone-topbar>*{pointer-events:auto}
+#phoneDate{margin-right:auto;font:300 12px var(--ios-font);letter-spacing:.16em;color:var(--ios-sub)}
+#appView .phone-topbar .icon-button{width:36px;height:36px;border:1px solid var(--ios-tile-border);border-radius:50%;background:var(--ios-glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:var(--ios-glyph);display:grid;place-items:center;padding:0;cursor:pointer}
+#appView .phone-topbar .icon-button svg{width:17px;height:17px;stroke-width:1.4}
+#appView .app-window{padding:15px 19px 18px;font-family:Manrope,'Noto Sans TC',sans-serif}
+
+.ios-home{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:0 22px;overflow:hidden;background:var(--ios-wallpaper)}
+.ios-clock{padding:64px 6px 0}
+.ios-clock h1{margin:0;font:var(--ios-clock-weight) 74px/1 var(--ios-clock-font);letter-spacing:var(--ios-clock-track);color:var(--ios-text)}
+.ios-clock p{margin:10px 0 0;font:300 12px var(--ios-font);letter-spacing:.3em;color:var(--ios-sub)}
+.ios-widget{margin-top:24px;min-height:104px;border:1px solid var(--ios-widget-border);border-radius:26px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;text-align:left;background:var(--ios-widget);box-shadow:var(--ios-widget-shadow);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--ios-text);cursor:pointer;font-family:var(--ios-font)}
+.ios-widget-top{display:flex;justify-content:space-between;align-items:center;font:400 10px var(--ios-font-num);letter-spacing:.28em;color:var(--ios-sub)}
+.ios-widget-top svg{width:16px;height:16px;stroke-width:1.4}
+.ios-widget strong{font:400 20px/1.35 var(--ios-font-serif);letter-spacing:.04em}
+.ios-widget-sub{font:300 12px var(--ios-font);letter-spacing:.06em;color:var(--ios-sub)}
+.ios-pages{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:pan-y}
+.ios-page{position:absolute;inset:0;padding-top:22px;transition:transform var(--ios-push) var(--ios-ease),opacity var(--ios-push) var(--ios-ease)}
+.ios-page[data-page="1"]{transform:translateX(110%);opacity:0;pointer-events:none}
+.ios-pages[data-active="1"] .ios-page[data-page="0"]{transform:translateX(-110%);opacity:0;pointer-events:none}
+.ios-pages[data-active="1"] .ios-page[data-page="1"]{transform:none;opacity:1;pointer-events:auto}
+.ios-page-label{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;padding-bottom:8px;border-bottom:1px solid var(--ios-line);font:400 10px var(--ios-font-num);letter-spacing:.28em;color:var(--ios-sub)}
+.ios-page-label small{font:300 11px var(--ios-font);letter-spacing:.12em}
+.ios-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 0;padding-top:20px}
+.ios-dots{display:flex;justify-content:center;gap:7px;padding:10px 0 14px}
+.ios-dots span{width:5px;height:5px;border-radius:3px;background:var(--ios-line);transition:width .25s var(--ios-ease),background .25s}
+.ios-dots span.active{width:17px;background:var(--ios-accent)}
+.ios-app{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;min-height:44px;border:0;background:transparent;color:var(--ios-sub);font:300 11px var(--ios-font);letter-spacing:.08em;cursor:pointer;padding:0}
+.ios-glyph{position:relative;width:60px;height:60px;border-radius:17px;display:grid;place-items:center;background:var(--ios-tile);border:1px solid var(--ios-tile-border);box-shadow:var(--ios-tile-shadow);color:var(--ios-glyph);transition:transform .15s var(--ios-ease)}
+.ios-glyph svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.35}
+.ios-app:active .ios-glyph{transform:scale(.88)}
+.ios-app:focus-visible{outline:1px solid var(--ios-accent);outline-offset:4px;border-radius:17px}
+.ios-pet-slot{position:absolute;right:20px;bottom:128px;width:92px;height:92px;z-index:3}
+.ios-dock{margin:0 0 18px;height:88px;border-radius:32px;display:flex;justify-content:space-around;align-items:center;padding:0 8px;background:var(--ios-dock);border:1px solid var(--ios-dock-border);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.ios-dock .ios-label{display:none}
+.ios-dock .ios-glyph{width:56px;height:56px}
+@media (prefers-reduced-motion:reduce){.ios-glyph,.ios-page,.ios-dots span{transition:none}}
+.app-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ios-accent);color:var(--ios-accent-ink);font:600 12px/20px var(--ios-font-num);letter-spacing:0;text-align:center;font-style:normal;box-shadow:0 0 0 2px var(--ios-bg);pointer-events:none;animation:badge-pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes badge-pop{from{transform:scale(.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.app-badge{animation:none}}
+#closeBrightness svg,#closeSearch svg{width:18px;height:18px;stroke-width:1.6}
