@@ -1,0 +1,24 @@
+#appView>#searchOverlay{padding:64px 22px 24px;border-radius:44px;background:var(--ios-bg);color:var(--ios-text);font-family:var(--ios-font)}
+#searchOverlay .search-overlay-head{color:var(--ios-sub);font:400 10px var(--ios-font-num);letter-spacing:.28em}
+#searchOverlay .search-overlay-head button,#appView>#brightnessPanel .brightness-head button{width:34px;height:34px;display:grid;place-items:center;padding:0;border:1px solid var(--ios-tile-border);border-radius:50%;background:var(--ios-glass);color:var(--ios-glyph);cursor:pointer}
+#searchOverlay .system-search{height:48px;padding:0 14px;border:1px solid var(--ios-line);border-radius:15px;background:var(--ios-card);color:var(--ios-accent)}
+#searchOverlay .system-search:focus-within{border-color:var(--ios-accent)}
+#searchOverlay .system-search svg{width:18px;height:18px;stroke-width:1.4}
+#searchOverlay .system-search input{color:var(--ios-text);font:400 16px var(--ios-font);letter-spacing:.04em}
+#searchOverlay .system-search input::placeholder{color:var(--ios-sub)}
+#searchOverlay .search-suggestions>span{color:var(--ios-sub);font:300 11px var(--ios-font);letter-spacing:.24em}
+#searchOverlay .search-suggestions button{padding:0 16px;height:34px;border:1px solid var(--ios-line);background:transparent;color:var(--ios-sub);font:400 13px var(--ios-font);letter-spacing:.08em;cursor:pointer}
+#searchOverlay .system-search-results>p{color:var(--ios-sub);font:300 13px var(--ios-font);letter-spacing:.06em}
+#searchOverlay .system-result{padding:14px 4px;border-bottom:1px solid var(--ios-line);color:var(--ios-text);cursor:pointer}
+#searchOverlay .system-result small{color:var(--ios-accent);font:400 10px var(--ios-font-num);letter-spacing:.18em}
+#searchOverlay .system-result strong{font:400 15px var(--ios-font);letter-spacing:.04em}
+#searchOverlay .system-result p{color:var(--ios-sub);font:300 12px/1.7 var(--ios-font)}
+
+#appView>#brightnessPanel{top:60px;right:14px;padding:16px 18px 16px;border:1px solid var(--ios-line);border-radius:22px;background:var(--ios-card);color:var(--ios-text);box-shadow:0 24px 60px #0007}
+#brightnessPanel .brightness-head{color:var(--ios-sub);font:400 10px var(--ios-font-num);letter-spacing:.28em}
+#brightnessPanel .brightness-head button{width:30px;height:30px}
+#brightnessPanel .brightness-control{color:var(--ios-accent)}
+#brightnessPanel .brightness-control svg{stroke-width:1.4}
+#brightnessPanel .brightness-control input{accent-color:var(--ios-accent)}
+#brightnessPanel>p{color:var(--ios-sub);font:300 12px var(--ios-font);letter-spacing:.06em}
+#searchOverlay .search-overlay-head svg,#brightnessPanel .brightness-head svg{width:16px;height:16px;stroke-width:1.6}

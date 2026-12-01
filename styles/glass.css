@@ -1,0 +1,47 @@
+:root{
+  --lg-fill:rgba(255,255,255,.52);--lg-fill-strong:rgba(255,255,255,.72);--lg-edge:rgba(255,255,255,.7);
+  --lg-shadow:0 12px 32px rgba(70,48,24,.16),0 2px 6px rgba(70,48,24,.08),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35);
+  --lg-pill:rgba(60,40,20,.07);--lg-pill-edge:rgba(255,255,255,.8);
+  --lg-shine:linear-gradient(135deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.28) 100%);
+}
+:root[data-theme="dark"]{
+  --lg-fill:rgba(70,64,74,.38);--lg-fill-strong:rgba(46,42,50,.74);--lg-edge:rgba(255,255,255,.2);
+  --lg-shadow:0 14px 36px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(255,255,255,.07);
+  --lg-pill:rgba(255,255,255,.14);--lg-pill-edge:rgba(255,255,255,.26);
+  --lg-shine:linear-gradient(135deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.09) 100%);
+}
+
+/* 玻璃材質：只用在底部功能列、Dock、迷你播放器、底部面板 */
+.ios-dock,.ap-tabs,.ph-tabs,.mu-mini{
+  background:var(--lg-fill);
+  -webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.06);
+  backdrop-filter:blur(22px) saturate(1.9) brightness(1.06);
+  border:1px solid var(--lg-edge);
+  box-shadow:var(--lg-shadow);
+}
+.ios-dock::before,.ap-tabs::before,.ph-tabs::before,.mu-mini::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--lg-shine);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .ios-dock,.ap-tabs,.ph-tabs,.mu-mini{background:var(--lg-fill-strong)}
+}
+
+/* 底部功能列（相簿、通話）：短短的懸浮膠囊，置中 */
+.ap-tabs,.ph-tabs{left:50%;right:auto;width:auto;transform:translateX(-50%);bottom:16px;height:66px;padding:6px;gap:6px;justify-content:center;border-radius:33px;border-top:1px solid var(--lg-edge)}
+.ap-tabs button,.ph-tabs button{position:relative;z-index:1;flex:none;width:92px;min-width:0;height:100%;justify-content:center;gap:3px;border-radius:27px;transition:background .25s var(--ios-ease),box-shadow .25s var(--ios-ease),color .2s}
+.ap-tabs button[aria-pressed="true"],.ph-tabs button[aria-pressed="true"]{background:var(--lg-pill);box-shadow:inset 0 1px 0 var(--lg-pill-edge),0 1px 6px rgba(0,0,0,.1)}
+.ap-tabs svg,.ph-tabs svg{width:23px;height:23px}
+
+/* 桌面 Dock：維持滿寬 */
+.ios-dock{position:relative;border-radius:34px;margin:0 0 18px}
+.ios-dock .ios-glyph{position:relative;z-index:1}
+
+/* 迷你播放器 */
+.mu-mini{left:16px;right:16px;bottom:16px;border-radius:30px;padding:8px 10px 8px 8px}
+.mu-mini>*{position:relative;z-index:1}
+
+@media (prefers-reduced-transparency:reduce){
+  .ios-dock,.ap-tabs,.ph-tabs,.mu-mini{
+    -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--lg-fill-strong)}
+}
+@media (prefers-reduced-motion:reduce){.ap-tabs button,.ph-tabs button{transition:none}}

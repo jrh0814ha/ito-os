@@ -1,0 +1,44 @@
+.sc-stories{display:flex;gap:16px;overflow-x:auto;margin:0 -19px 18px;padding:2px 19px 6px;scrollbar-width:none}
+.sc-stories::-webkit-scrollbar{display:none}
+.sc-story{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:64px}
+.sc-ring{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;border:1.5px solid var(--ios-accent)}
+.sc-ring .ap-avatar{width:54px;height:54px}
+.sc-story small{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:300 11px var(--ios-font);letter-spacing:.04em;color:var(--ios-sub)}
+.sc-feed{display:flex;flex-direction:column;gap:26px;margin:0 -19px}
+.sc-post{display:flex;flex-direction:column}
+.sc-head{display:flex;align-items:center;gap:10px;padding:0 19px 10px}
+.sc-head .ap-avatar{width:38px;height:38px;font-size:15px}
+.sc-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sc-who strong{font:500 14px var(--ios-font);letter-spacing:.03em}
+.sc-who small{font:300 11px var(--ios-font);letter-spacing:.04em;color:var(--ios-sub)}
+.sc-head>svg{width:20px;height:20px;stroke:var(--ios-sub);stroke-width:1.5}
+.sc-card{aspect-ratio:1;display:grid;place-items:center;padding:34px 36px;text-align:center}
+.sc-card p{margin:0;font:400 23px/1.6 var(--ios-font-serif);letter-spacing:.06em}
+.sc-card[data-tone="0"]{background:linear-gradient(160deg,var(--tone-0-bg),color-mix(in srgb,var(--tone-0-bg) 35%,var(--ios-bg)));color:var(--tone-0-fg)}
+.sc-card[data-tone="1"]{background:linear-gradient(160deg,var(--tone-1-bg),color-mix(in srgb,var(--tone-1-bg) 35%,var(--ios-bg)));color:var(--tone-1-fg)}
+.sc-card[data-tone="2"]{background:linear-gradient(160deg,var(--tone-2-bg),color-mix(in srgb,var(--tone-2-bg) 35%,var(--ios-bg)));color:var(--tone-2-fg)}
+.sc-card[data-tone="3"]{background:linear-gradient(160deg,var(--tone-3-bg),color-mix(in srgb,var(--tone-3-bg) 35%,var(--ios-bg)));color:var(--tone-3-fg)}
+.sc-card[data-tone="4"]{background:linear-gradient(160deg,var(--tone-4-bg),color-mix(in srgb,var(--tone-4-bg) 35%,var(--ios-bg)));color:var(--tone-4-fg)}
+.sc-card[data-tone="5"]{background:linear-gradient(160deg,var(--tone-5-bg),color-mix(in srgb,var(--tone-5-bg) 35%,var(--ios-bg)));color:var(--tone-5-fg)}
+.sc-actions{display:flex;align-items:center;gap:18px;padding:12px 19px 4px;color:var(--ios-text)}
+.sc-actions button,.sc-act{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;background:transparent;color:inherit}
+.sc-actions button{cursor:pointer}
+.sc-actions svg{width:26px;height:26px;stroke-width:1.4}
+.sc-like[aria-pressed="true"]{color:var(--ios-accent)}
+.sc-like[aria-pressed="true"] svg{fill:currentColor;animation:sc-pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sc-pop{from{transform:scale(.6)}}
+.sc-likes,.sc-caption,.sc-comments{margin:0;padding:0 19px}
+.sc-likes{padding-top:6px;font:300 13px var(--ios-font);letter-spacing:.04em}
+.sc-likes strong{font:600 13px var(--ios-font-num)}
+.sc-caption{padding-top:4px;font:300 14px/1.7 var(--ios-font);letter-spacing:.03em}
+.sc-caption strong{font:500 14px var(--ios-font);margin-right:4px}
+.sc-comments{padding-top:6px;font:300 13px var(--ios-font);letter-spacing:.04em;color:var(--ios-sub)}
+@media (prefers-reduced-motion:reduce){.sc-like[aria-pressed="true"] svg{animation:none}}
+.sc-comment-btn{cursor:pointer}
+.sc-comments{display:block;margin:0;padding:6px 19px 0;border:0;background:transparent;color:var(--ios-sub);font:300 13px var(--ios-font);letter-spacing:.04em;text-align:left;cursor:pointer}
+.sc-preview{margin:2px 0 0;padding:0 19px;font:300 13px/1.7 var(--ios-font);letter-spacing:.03em;color:var(--ios-text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sc-preview strong{margin-right:4px;font:500 13px var(--ios-font)}
+.sc-cm .ap-main strong small{margin-left:8px;font:300 11px var(--ios-font-num);letter-spacing:.06em;color:var(--ios-sub)}
+.sc-cm-text{color:var(--ios-text)!important;margin-top:4px!important}
+.sc-cm .ap-avatar{width:38px;height:38px;font-size:15px;align-self:flex-start}
+.sc-cm{align-items:flex-start}

@@ -1,0 +1,28 @@
+.wl-month{display:flex;align-items:center;justify-content:center;gap:18px;margin:0 0 14px}
+.wl-month strong{min-width:120px;text-align:center;font:400 15px var(--ios-font);letter-spacing:.14em}
+.wl-month button{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--ios-line);border-radius:50%;background:transparent;color:var(--ios-accent);cursor:pointer}
+.wl-month button:disabled{opacity:.3;cursor:default}
+.wl-month svg{width:18px;height:18px;stroke-width:1.5}
+.wl-hero{margin:0 0 16px;padding:22px 22px 18px;border:1px solid var(--ios-widget-border);border-radius:26px;background:var(--ios-widget);box-shadow:var(--ios-widget-shadow)}
+.wl-hero>small{font:400 10px var(--ios-font-num);letter-spacing:.28em;color:var(--ios-sub)}
+.wl-hero h3{margin:8px 0 18px;font:200 42px var(--ios-font-num);letter-spacing:-1px;color:var(--ios-text)}
+.wl-split{display:flex;gap:12px}
+.wl-split>div{flex:1;padding:10px 14px;border:1px solid var(--ios-line);border-radius:16px}
+.wl-split small{display:block;font:300 11px var(--ios-font);letter-spacing:.14em;color:var(--ios-sub)}
+.wl-split b{display:block;margin-top:3px;font:400 16px var(--ios-font-num);letter-spacing:.02em}
+.wl-day{display:flex;justify-content:space-between;margin:18px 6px 8px;font:300 13px var(--ios-font);letter-spacing:.1em;color:var(--ios-sub)}
+.wl-ico{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px}
+.wl-ico svg{width:20px;height:20px;stroke-width:1.5}
+.wl-ico[data-tone="0"]{background:var(--tone-0-bg);color:var(--tone-0-fg)}
+.wl-ico[data-tone="1"]{background:var(--tone-1-bg);color:var(--tone-1-fg)}
+.wl-ico[data-tone="2"]{background:var(--tone-2-bg);color:var(--tone-2-fg)}
+.wl-ico[data-tone="3"]{background:var(--tone-3-bg);color:var(--tone-3-fg)}
+.wl-ico[data-tone="4"]{background:var(--tone-4-bg);color:var(--tone-4-fg)}
+.wl-ico[data-tone="5"]{background:var(--tone-5-bg);color:var(--tone-5-fg)}
+.wl-amt{flex:none;font:400 16px var(--ios-font-num);letter-spacing:.02em}
+.wl-amt.income{color:var(--ios-accent)}
+.wl-donut{display:grid;place-items:center;margin:6px 0 18px}
+.wl-ring{display:grid;place-items:center;width:200px;height:200px;border-radius:50%}
+.wl-ring>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:136px;height:136px;border-radius:50%;background:var(--ios-bg)}
+.wl-ring small{font:300 11px var(--ios-font);letter-spacing:.2em;color:var(--ios-sub)}
+.wl-ring strong{font:300 20px var(--ios-font-num);letter-spacing:-.5px}

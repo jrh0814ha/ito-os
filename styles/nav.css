@@ -19,3 +19,4 @@
 #appView .nav-action.has-filter::after{content:"";position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--ios-accent);box-shadow:0 0 0 2px #1c1a1e}
 #appWindow[data-app="calendar"] #openFilter,#appWindow[data-app="collection"] #openFilter,#appWindow[data-app="music"] #openFilter,#appWindow[data-app="settings"] #openFilter{visibility:hidden}
 #appView .back-button::before{content:none}
+#appView .app-window:not([data-legacy="1"]) .app-window-header{border-bottom-color:var(--ios-line)}

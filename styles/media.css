@@ -1,0 +1,58 @@
+.mu-row{cursor:pointer}
+.mu-row.now strong{color:var(--ios-accent)}
+.mu-no{flex:none;width:26px;font:200 18px var(--ios-font-num);color:var(--ios-sub);text-align:center}
+.mu-mini{position:absolute;left:12px;right:12px;bottom:14px;z-index:12;display:flex;align-items:center;gap:6px;padding:8px 10px 8px 8px;border:1px solid var(--ios-line);border-radius:22px;background:var(--ios-tab);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.mu-mini-open{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0;border:0;background:transparent;color:var(--ios-text);text-align:left;cursor:pointer}
+.mu-mini-text{min-width:0;display:flex;flex-direction:column;gap:2px}
+.mu-mini-text strong{font:400 14px var(--ios-font);letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-mini-text span{font:300 12px var(--ios-font);color:var(--ios-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-toggle{display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;color:var(--ios-accent);cursor:pointer}
+.mu-toggle svg{width:24px;height:24px;stroke-width:1.5;fill:currentColor}
+.mu-disc{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--ios-bg) 0 9%,transparent 9.5%),repeating-radial-gradient(circle at 50% 50%,#1b181c 0 2px,#26222a 2px 4px),conic-gradient(from 0deg,#3a3036,#17141a,#3a3036);box-shadow:0 10px 30px #0006,inset 0 0 0 2px #ffffff14}
+.mu-disc-sm{flex:none;width:44px;height:44px;aspect-ratio:auto}
+.mu-disc.spin{animation:mu-spin 6s linear infinite}
+@keyframes mu-spin{to{transform:rotate(360deg)}}
+.mu-full{position:absolute;inset:0;z-index:24;display:flex;flex-direction:column;align-items:center;padding:14px 26px 40px;background:var(--ios-bg);color:var(--ios-text);font-family:var(--ios-font);transform:translateY(100%);visibility:hidden;pointer-events:none;transition:transform var(--ios-push) var(--ios-ease),visibility 0s linear var(--ios-push)}
+.mu-full.open{transform:none;visibility:visible;pointer-events:auto;transition:transform var(--ios-push) var(--ios-ease)}
+.mu-full header{width:100%;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;font:300 12px var(--ios-font);letter-spacing:.3em;color:var(--ios-sub)}
+.mu-down{width:44px;height:44px;border:0;background:transparent;color:var(--ios-accent);display:grid;place-items:center;cursor:pointer}
+.mu-down svg{width:26px;height:26px;stroke-width:1.5}
+.mu-art{width:min(300px,78%);margin:30px 0 34px}
+.mu-info{width:100%;text-align:center;display:flex;flex-direction:column;gap:6px}
+.mu-info strong{font:400 22px var(--ios-font-serif);letter-spacing:.05em}
+.mu-info span{font:300 14px var(--ios-font);letter-spacing:.06em;color:var(--ios-sub)}
+.mu-bar{width:100%;height:4px;margin-top:30px;border-radius:2px;background:var(--ios-line);overflow:hidden}
+.mu-bar i{display:block;height:100%;width:0;background:var(--ios-accent);transition:width 1s linear}
+.mu-times{width:100%;display:flex;justify-content:space-between;margin-top:8px;font:300 11px var(--ios-font-num);letter-spacing:.08em;color:var(--ios-sub)}
+.mu-ctrl{display:flex;align-items:center;gap:30px;margin-top:26px}
+.mu-ctrl button{display:grid;place-items:center;width:52px;height:52px;border:0;background:transparent;color:var(--ios-text);cursor:pointer}
+.mu-ctrl svg{width:28px;height:28px;stroke-width:1.4}
+.mu-ctrl .big{width:68px;height:68px;border-radius:50%;background:var(--ios-accent);color:var(--ios-accent-ink)}
+.mu-ctrl .big svg{width:30px;height:30px}
+.hl-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hl-tile{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid var(--ios-line);border-radius:22px;background:var(--ios-card)}
+.hl-top{display:flex;align-items:center;gap:8px;font:400 13px var(--ios-font);letter-spacing:.1em;color:var(--ios-accent)}
+.hl-top svg{width:18px;height:18px;stroke-width:1.5}
+.hl-tile strong{font:300 30px var(--ios-font-num);letter-spacing:-.5px}
+.hl-tile strong small{margin-left:4px;font:300 12px var(--ios-font);letter-spacing:.06em;color:var(--ios-sub)}
+.hl-tile em{font:300 11px var(--ios-font);font-style:normal;letter-spacing:.06em;color:var(--ios-sub)}
+.hl-spark{width:100%;height:34px;color:var(--ios-accent);opacity:.9}
+.hl-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ios-line);color:var(--ios-accent)}
+.hl-ico svg{width:18px;height:18px;stroke-width:1.5}
+.pl-map{position:relative;height:200px;margin:0 0 16px;border:1px solid var(--ios-line);border-radius:22px;overflow:hidden;background:linear-gradient(160deg,var(--ios-card),var(--ios-bg))}
+.pl-road{position:absolute;background:var(--ios-line)}
+.pl-road.a{left:-10%;right:-10%;top:42%;height:6px;transform:rotate(-8deg)}
+.pl-road.b{top:-10%;bottom:-10%;left:38%;width:5px;transform:rotate(14deg)}
+.pl-road.c{left:-10%;right:-10%;top:76%;height:3px;transform:rotate(4deg)}
+.pl-river{position:absolute;left:-10%;right:-10%;top:18%;height:22px;border-radius:50%;background:color-mix(in srgb,var(--tone-2-fg) 16%,transparent);transform:rotate(-14deg)}
+.pl-pin{position:absolute;display:grid;place-items:center;width:34px;height:34px;margin:-30px 0 0 -17px;padding:0;border:0;background:transparent;color:var(--ios-accent);cursor:pointer;transition:transform .2s var(--ios-ease)}
+.pl-pin svg{width:30px;height:30px;stroke-width:1.5;fill:var(--ios-bg)}
+.pl-pin.sel{transform:scale(1.25);color:var(--ios-text)}
+.pl-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ios-line);color:var(--ios-accent)}
+.pl-ico svg{width:18px;height:18px;stroke-width:1.5}
+.pl-row.sel{background:var(--ios-line)}
+.pl-note{margin:6px 0 0;white-space:normal;font:300 13px/1.7 var(--ios-font);color:var(--ios-sub)}
+.pl-stars{display:flex;gap:2px;margin-top:6px}
+.pl-stars svg{width:13px;height:13px;stroke:var(--ios-sub);stroke-width:1.4;fill:none}
+.pl-stars svg.on{stroke:var(--ios-accent);fill:var(--ios-accent)}
+@media (prefers-reduced-motion:reduce){.mu-disc.spin{animation:none}.mu-full,.mu-full.open,.pl-pin{transition:none}.mu-bar i{transition:none}}
