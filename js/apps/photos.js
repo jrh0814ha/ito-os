@@ -40,6 +40,7 @@ export function renderPhotos(root, rows, { now = new Date() } = {}) {
 
   const library =
     hero({ eyebrow: "PHOTOS", title: "圖庫", note: rows.length + " 張照片，橫跨 " + groups.filter(g => g.key !== "unknown").length + " 天。" }) +
+    '<div class="ph-import"><button type="button" data-ph-import><i data-lucide="upload"></i><span>匯入角色設定圖</span></button><input type="file" data-ph-files accept="image/jpeg,image/png,image/webp" multiple hidden><small>選取 CC 與 ITO 的 WebP 設定圖，會存入「人物設定」相簿。</small><p data-ph-import-status aria-live="polite"></p></div>' +
     '<div class="ph-seg" role="group" aria-label="檢視方式"><button type="button" data-ph-mode="days" aria-pressed="true">日</button><button type="button" data-ph-mode="all" aria-pressed="false">全部</button></div>' +
     '<div class="ph-days">' +
     groups
