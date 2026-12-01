@@ -57,7 +57,8 @@ export async function renderThread(root, relationships, { fetch, db } = {}) {
       ? '<div class="ap-group">' + worldItems.map(i => '<article class="ap-row"><div class="ap-main"><strong>' + esc(i.title || "") + "</strong>" + (i.body ? '<p class="th-text">' + esc(i.body) + "</p>" : "") + "</div></article>").join("") + "</div>"
       : empty("尚未記錄世界觀。"),
     look: () => hasLook
-      ? (photos.length ? '<div class="th-photos">' + photos.map(p => p.data_base64 && p.mime_type ? '<figure class="th-look-photo"><img src="data:' + esc(p.mime_type) + ";base64," + p.data_base64 + '" alt="' + esc(p.caption || "") + '" draggable="false"><figcaption>' + esc(p.caption || p.file_name || "") + '</figcaption></figure>' : "").join("") + "</div>" : "") +
+      ? '<div class="th-look-tools"><button type="button" data-th-upload><i data-lucide="upload"></i><span>上傳人物形象圖</span></button><input type="file" data-th-files accept="image/jpeg,image/png,image/webp" multiple hidden><small data-th-upload-status>在這裡管理 CC 與 ITO 的固定形象參考。</small></div>' +
+        (photos.length ? '<div class="th-photos">' + photos.map(p => p.data_base64 && p.mime_type ? '<figure class="th-look-photo"><img src="data:' + esc(p.mime_type) + ";base64," + p.data_base64 + '" alt="' + esc(p.caption || "") + '" draggable="false"><figcaption>' + esc(p.caption || p.file_name || "") + '</figcaption></figure>' : "").join("") + "</div>" : "") +
         (look?.summary ? '<p class="th-summary">' + esc(look.summary) + "</p>" : "") +
         (lookDetails.length ? '<div class="ap-group">' + lookDetails.map(d => '<article class="ap-row"><div class="ap-main"><strong>' + esc(d.label || "") + "</strong><span>" + esc(d.value || "") + "</span></div></article>").join("") + "</div>" : "")
       : empty("尚未記錄外表。"),
@@ -116,7 +117,51 @@ export async function renderThread(root, relationships, { fetch, db } = {}) {
     b.scrollTop = 0;
     refreshIcons();
   };
+  sheet.addEventListener("change", async e => {
+    const input = e.target.closest("[data-th-files]");
+    if (!input || !input.files?.length) return;
+    const status = sheet.querySelector("[data-th-upload-status]");
+    const button = sheet.querySelector("[data-th-upload]");
+    button.disabled = true;
+    let saved = 0;
+    try {
+      for (const file of [...input.files]) {
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error(file.name + "：只接受 JPEG、PNG 或 WebP。");
+        if (file.size > 6000000) throw new Error(file.name + "：檔案超過 6 MB。");
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("讀取檔案失敗"));
+          reader.readAsDataURL(file);
+        });
+        const isCC = /cc|月白金/i.test(file.name);
+        await window.itoApi.create("ito_media", {
+          data_base64: String(dataUrl).split(",")[1],
+          mime_type: file.type,
+          file_name: file.name,
+          album: "人物設定",
+          caption: isCC ? "CC｜月白金角色形象定稿" : "ITO｜沈予川角色形象定稿",
+          taken_at: new Date().toISOString(),
+          storage_backend: "base64",
+          is_private: true,
+          canon_status: "confirmed_in_chat",
+          source: "user_uploaded_reference",
+          metadata: { asset_type: "character_reference", character: isCC ? "CC" : "ITO", original_filename: file.name }
+        });
+        saved++;
+        status.textContent = "已保存 " + saved + " / " + input.files.length + " 張…";
+      }
+      status.textContent = "已保存 " + saved + " 張人物設定圖。";
+      setTimeout(() => location.reload(), 900);
+    } catch (error) {
+      status.textContent = "匯入中斷：" + (error?.message || "未知錯誤") + "（已保存 " + saved + " 張）";
+    } finally {
+      button.disabled = false;
+      input.value = "";
+    }
+  });
   root.addEventListener("click", e => { const n = e.target.closest("[data-th]"); if (n) open(n.dataset.th); });
+
   sheet.addEventListener("click", e => {
     if (e.target.closest("[data-th-close]")) { close(); return; }
     if (e.target.closest(".th-back")) { open("people"); return; }
