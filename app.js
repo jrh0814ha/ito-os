@@ -2,7 +2,7 @@ import { initTheme } from "./js/theme.js?v=3";
 import { attachEdgeSwipeBack } from "./js/nav.js?v=3";
 import { initPet } from "./js/pet.js?v=3";
 import { formatBadgeCount } from "./js/lib/badge-format.js?v=3";
-import { renderPhotos } from "./js/apps/photos.js?v=65";
+import { renderPhotos } from "./js/apps/photos.js?v=66";
 import { renderMessages } from "./js/apps/messages.js?v=62";
 import { renderSocial } from "./js/apps/social.js?v=71";
 import { renderPhone } from "./js/apps/phone.js?v=61";
@@ -16,7 +16,7 @@ import { renderPlaces as renderPlacesApp } from "./js/apps/places.js?v=71";
 import { renderWork as renderWorkApp } from "./js/apps/work.js?v=61";
 import { renderCollection as renderCollectionApp } from "./js/apps/collection.js?v=61";
 import { renderTimeline as renderTimelineApp } from "./js/apps/timeline.js?v=61";
-import { renderThread as renderThreadApp } from "./js/apps/thread.js?v=72";
+import { renderThread as renderThreadApp } from "./js/apps/thread.js?v=73";
 initTheme();
 (() => {
   const $ = id => document.getElementById(id);
