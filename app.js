@@ -16,7 +16,7 @@ import { renderPlaces as renderPlacesApp } from "./js/apps/places.js?v=71";
 import { renderWork as renderWorkApp } from "./js/apps/work.js?v=61";
 import { renderCollection as renderCollectionApp } from "./js/apps/collection.js?v=61";
 import { renderTimeline as renderTimelineApp } from "./js/apps/timeline.js?v=61";
-import { renderThread as renderThreadApp } from "./js/apps/thread.js?v=74";
+import { renderThread as renderThreadApp } from "./js/apps/thread.js?v=75";
 initTheme();
 (() => {
   const $ = id => document.getElementById(id);
