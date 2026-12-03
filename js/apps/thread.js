@@ -24,10 +24,14 @@ export async function renderThread(root, relationships, { fetch, db } = {}) {
   if (!root.isConnected) return;
 
   const profile = profiles[0] || {};
-  const worldItems = Array.isArray(profile.world_rules?.items) ? profile.world_rules.items.filter(i => i && (i.title || i.body)) : [];
+  const world = profile.world_rules && typeof profile.world_rules === "object" ? profile.world_rules : {};
+  const displayValue = value => Array.isArray(value) ? value.filter(Boolean).join("、") : value && typeof value === "object" ? JSON.stringify(value) : typeof value === "boolean" ? (value ? "是" : "否") : value == null ? "" : String(value);
+  const worldLabels = { world_name: "世界名稱", core: "核心設定", autonomy: "自主性", language: "語言", time_zone: "時區", life_engine: "生活引擎", visual_rule: "視覺規則", canon_levels: "設定可信度", data_principles: "資料原則", identity_boundary: "角色界線", privacy_and_truth: "隱私與真實性" };
+  const worldItems = Object.entries(world).map(([key, value]) => ({ title: worldLabels[key] || key, body: displayValue(value) })).filter(i => i.body);
   const look = profile.persona?.appearance || null;
-  const lookDetails = Array.isArray(look?.details) ? look.details.filter(d => d && (d.label || d.value)) : [];
-  const hasLook = !!(look && (look.summary || lookDetails.length)) || photos.length > 0;
+  const lookLabels = { gender_presentation: "性別呈現", hair: "髮型與髮色", eyes: "眼睛", style: "穿搭風格", glasses: "眼鏡", overall: "整體氣質", lighting: "光線", body_presentation: "身形呈現", visual_consistency: "形象一致性" };
+  const lookDetails = look ? Object.entries(look).filter(([key, value]) => key !== "overall" && displayValue(value)).map(([key, value]) => ({ label: lookLabels[key] || key, value: displayValue(value) })) : [];
+  const hasLook = !!(look && Object.keys(look).length) || photos.length > 0;
   const nameOf = id => contacts.find(c => String(c.id) === String(id))?.name || "ITO";
   const name = profile.display_name || "ITO";
 
@@ -59,7 +63,7 @@ export async function renderThread(root, relationships, { fetch, db } = {}) {
     look: () => hasLook
       ? '<div class="th-look-tools"><button type="button" data-th-upload><i data-lucide="upload"></i><span>上傳人物形象圖</span></button><input type="file" data-th-files accept="image/jpeg,image/png,image/webp" multiple hidden><small data-th-upload-status>在這裡管理 CC 與 ITO 的固定形象參考。</small></div>' +
         (photos.length ? '<div class="th-photos">' + photos.map(p => p.data_base64 && p.mime_type ? '<figure class="th-look-photo"><img src="data:' + esc(p.mime_type) + ";base64," + p.data_base64 + '" alt="' + esc(p.caption || "") + '" draggable="false"><figcaption>' + esc(p.caption || p.file_name || "") + '</figcaption></figure>' : "").join("") + "</div>" : "") +
-        (look?.summary ? '<p class="th-summary">' + esc(look.summary) + "</p>" : "") +
+        (look?.overall ? '<p class="th-summary">' + esc(look.overall) + "</p>" : "") +
         (lookDetails.length ? '<div class="ap-group">' + lookDetails.map(d => '<article class="ap-row"><div class="ap-main"><strong>' + esc(d.label || "") + "</strong><span>" + esc(d.value || "") + "</span></div></article>").join("") + "</div>" : "")
       : empty("尚未記錄外表。"),
     people: () => (contacts.length
